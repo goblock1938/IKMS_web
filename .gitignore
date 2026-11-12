@@ -4,14 +4,10 @@
 /node_modules
 /.pnp
 .pnp.js
-=======
-.pnp.*
-.yarn/*
-!.yarn/patches
-!.yarn/plugins
-!.yarn/releases
-!.yarn/versions
->>>>>>> aa7199f (Initial commit from Create Next App)
+.agents/
+.taste-skill
+.ref
+skills-lock.json
 
 # testing
 /coverage
@@ -22,6 +18,7 @@
 
 # production
 /build
+/supabase
 
 # misc
 .DS_Store

@@ -1,0 +1,163 @@
+"use client";
+
+import { startTransition, useActionState, useState } from "react";
+import { saveSettings, type SettingsState } from "@/app/(root)/settings/actions";
+import { BLENDS, type Thresholds } from "@/lib/monitoring";
+
+type Tube = { id: string; code: string; location: string };
+
+const initialState: SettingsState = { status: "idle" };
+
+function Num({
+  label,
+  name,
+  value,
+  hint,
+}: {
+  label: string;
+  name: string;
+  value: number;
+  hint?: string;
+}) {
+  return (
+    <label className="report-field">
+      <span className="report-field-label">{label}</span>
+      {hint && <span className="report-field-hint">{hint}</span>}
+      <input
+        className="report-input tabular"
+        name={name}
+        type="number"
+        step="any"
+        min="0"
+        inputMode="decimal"
+        defaultValue={value}
+        required
+      />
+    </label>
+  );
+}
+
+export default function SettingsForm({
+  settings,
+  tubes,
+  baselines,
+}: {
+  settings: Thresholds & { saved: boolean };
+  tubes: Tube[];
+  baselines: Record<string, [number, number, number]>;
+}) {
+  const [state, formAction, pending] = useActionState(saveSettings, initialState);
+  const [blend, setBlend] = useState<string>("E0");
+
+  return (
+    <form
+      className="report-form"
+      onSubmit={(event) => {
+        event.preventDefault();
+        const data = new FormData(event.currentTarget);
+        startTransition(() => formAction(data));
+      }}
+    >
+      {!settings.saved && (
+        <p className="panel-note">
+          Belum ada pengaturan tersimpan. Nilai di bawah adalah bawaan; simpan untuk
+          mengaktifkannya.
+        </p>
+      )}
+
+      <div className="report-form-columns">
+        <Num
+          label="Faktor k"
+          name="kFactor"
+          value={settings.kFactor}
+          hint="Pengali simpangan baku untuk toleransi harian."
+        />
+        <Num
+          label="Faktor h"
+          name="hFactor"
+          value={settings.hFactor}
+          hint="Pengali simpangan baku untuk batas alarm."
+        />
+        <Num
+          label="Ambang air larut (%)"
+          name="waterThreshold"
+          value={settings.waterThreshold}
+          hint="Rata-rata penurunan frekuensi E1–E3."
+        />
+        <Num
+          label="Ambang lapisan (%)"
+          name="layerThreshold"
+          value={settings.layerThreshold}
+          hint="Selisih ΔE3 − ΔE1."
+        />
+      </div>
+
+      <fieldset className="report-field">
+        <legend>Baseline tiap tabung (Hz)</legend>
+        <p className="report-field-hint">
+          Mengubah nilai membuat versi baru; versi lama tetap tersimpan. Kosongkan
+          untuk tidak mengubah.
+        </p>
+
+        <label className="report-field">
+          <span className="report-field-label">Campuran BBM acuan</span>
+          <select
+            className="report-input"
+            name="blend"
+            value={blend}
+            onChange={(event) => setBlend(event.target.value)}
+          >
+            {BLENDS.map((option) => (
+              <option key={option} value={option}>{option}</option>
+            ))}
+          </select>
+        </label>
+
+        {tubes.length === 0 ? (
+          <p className="panel-note">
+            Belum ada tabung sensor. Tambahkan lewat SQL Editor Supabase (tabel
+            sensor_tubes).
+          </p>
+        ) : (
+          <div className="baseline-grid">
+            {tubes.map((tube) => {
+              const current = baselines[`${tube.id}:${blend}`];
+              return (
+                <div className="baseline-row" key={tube.id}>
+                  <span>
+                    {tube.code}
+                    {tube.location && ` · ${tube.location}`}
+                  </span>
+                  {[0, 1, 2].map((index) => (
+                    <input
+                      key={`${blend}-${index}-${current?.[index] ?? ""}`}
+                      className="report-input tabular"
+                      name={`baseline-${tube.id}-e${index + 1}`}
+                      type="number"
+                      step="any"
+                      min="0"
+                      inputMode="decimal"
+                      aria-label={`${tube.code} E${index + 1} (${blend})`}
+                      placeholder={`E${index + 1}`}
+                      defaultValue={current?.[index]}
+                    />
+                  ))}
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </fieldset>
+
+      {state.status === "error" && (
+        <p className="report-error" role="alert">{state.message}</p>
+      )}
+      {state.status === "success" && (
+        <p className="panel-note" role="status">{state.message}</p>
+      )}
+      <button className="report-submit" type="submit" disabled={pending}>
+        {pending ? "Menyimpan…" : "Simpan pengaturan"}
+      </button>
+    </form>
+  );
+}
