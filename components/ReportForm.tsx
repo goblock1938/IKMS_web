@@ -1,8 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { startTransition, useActionState, useMemo, useState } from "react";
-import { submitReport, type ReportState } from "@/app/(root)/daily-check/actions";
+import { useMemo, useState } from "react";
 import {
   CameraIcon,
   CircleCheckIcon,
@@ -32,7 +31,7 @@ const PARTS = [
 
 const WATER = ["Ada", "Tidak ada", "Tidak dicek"] as const;
 
-const initialState: ReportState = { status: "idle" };
+type ReportState = { status: "idle" | "success" | "error"; message?: string };
 
 const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(" ");
 
@@ -108,8 +107,8 @@ function ReportFormInner({
   workshops: WorkshopOption[];
   onReset: () => void;
 }) {
-  const [state, formAction, pending] = useActionState(submitReport, initialState);
-
+  const [state, setState] = useState<ReportState>({ status: "idle" });
+  const [pending, setPending] = useState(false);
   const [workshopId, setWorkshopId] = useState(workshops.length === 1 ? workshops[0].id : "");
   const [date, setDate] = useState(today);
   const [checked, setChecked] = useState(10);
@@ -158,27 +157,45 @@ function ReportFormInner({
               : null;
   const canSubmit = hint === null && Boolean(date) && !pending;
 
-  function submit() {
+  async function submit() {
     if (!canSubmit) return;
-    const data = new FormData();
-    data.set("tanggal", date);
-    data.set("bengkel", workshopId);
-    data.set("diperiksa", String(checked));
-    data.set("bergejala", String(symptomatic));
-    if (symptomatic > 0) {
-      for (const item of SYMPTOMS) if (symptoms[item.key]) data.append("gejala", item.label);
+    setPending(true);
+    setState({ status: "idle" });
+    const payload = {
+      workshopId,
+      date,
+      vehiclesChecked: checked,
+      vehiclesSymptomatic: symptomatic,
+      symptoms: SYMPTOMS.filter((item) => symptoms[item.key]).map((item) => item.key),
+      fuelType: fuel,
+      fuelOther: fuelOther.trim(),
+      spbu: station.trim(),
+      sparkPlugStatus: badParts.includes("Busi") && electrical === "Ada masalah" ? "tidak_normal" : "normal",
+      coilStatus: badParts.includes("Koil") && electrical === "Ada masalah" ? "tidak_normal" : "normal",
+      cdiEcuStatus: badParts.includes("CDI/ECU") && electrical === "Ada masalah" ? "tidak_normal" : "normal",
+      batteryStatus: badParts.includes("Aki") && electrical === "Ada masalah" ? "tidak_normal" : "normal",
+      waterSedimentStatus:
+        water === "Ada" ? "ya" : water === "Tidak ada" ? "tidak" : "tidak_dicek",
+      photoUrl: photo.trim(),
+      notes: notes.trim(),
+    };
+    try {
+      const response = await fetch("/api/reports", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const result = (await response.json()) as { error?: string };
+      if (!response.ok) {
+        setState({ status: "error", message: result.error ?? "Laporan belum tersimpan." });
+      } else {
+        setState({ status: "success" });
+      }
+    } catch {
+      setState({ status: "error", message: "Server tidak dapat dijangkau. Coba lagi." });
+    } finally {
+      setPending(false);
     }
-    data.set("bbm", fuel);
-    if (fuel === "lainnya") data.set("bbm_lainnya", fuelOther.trim());
-    data.set("spbu", station.trim());
-    for (const part of PARTS) {
-      const bad = electrical === "Ada masalah" && badParts.includes(part.label);
-      data.set(part.field, bad ? "Tidak normal" : "Normal");
-    }
-    data.set("air_endapan", water);
-    data.set("foto_url", photo.trim());
-    data.set("catatan", notes.trim());
-    startTransition(() => formAction(data));
   }
 
   if (state.status === "success") {

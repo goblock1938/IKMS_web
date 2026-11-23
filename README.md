@@ -1,36 +1,59 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# IKMS Web
 
-## Getting Started
+Next.js web app with same-origin REST endpoints and in-memory server data.
+It does not use Supabase or a database.
 
-First, run the development server:
+## Local setup
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+1. Copy `.env.example` to `.env.local`. Set `ADMIN_PASSWORD` to a strong
+   password and `JWT_SECRET` to a random value of at least 32 characters.
+   Generate the secret with `openssl rand -hex 32`.
+2. Run `npm run dev`, then sign in at `/login` using only `ADMIN_PASSWORD`.
+   The API sets a signed, HTTP-only cookie; it does not depend on in-memory
+   accounts or sessions.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+For hosted previews, configure `ADMIN_PASSWORD` and `JWT_SECRET` in the
+deployment provider's **Preview** environment, then redeploy. Keep the same
+`JWT_SECRET` across instances serving that preview so each can verify the
+cookie.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+This is a shared admin password: anyone who knows it gets admin access. It
+does not provide separate petugas or pelanggan logins.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+   Admins can also add a workshop with `POST /api/workshops`:
 
-## Learn More
+   ```json
+   {
+     "name": "Bengkel Surabaya",
+     "vehicleType": "motor",
+     "district": "Tegalsari",
+     "city": "Surabaya",
+     "latitude": -7.27,
+     "longitude": 112.74,
+     "memberIds": []
+   }
+   ```
 
-To learn more about Next.js, take a look at the following resources:
+   Add a sensor tube with `POST /api/sensors/tubes` and body
+   `{"tubeCode":"T1","location":"Surabaya"}`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+There is no public signup endpoint. **All data, including users, reports,
+settings, and sessions, is held only in server memory and will be lost when the
+server restarts.** Multiple server instances will not share the data. This
+matches the temporary REST data pattern in `../NamiraIT1938`; use a persistent
+backend if data must survive restarts or deployments. Do not commit `.env.local`
+or send real passwords or setup keys over an untrusted connection.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## REST endpoints
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Method | Path | Access |
+| --- | --- | --- |
+| `POST` | `/api/auth/login` | Public; accepts `{ "password": "..." }`, sets signed HTTP-only cookie |
+| `GET` | `/api/auth/session` | Signed-in user |
+| `POST` | `/api/auth/logout` | Signed-in session |
+| `GET` | `/api/dashboard` | Signed-in user; pelanggan receives aggregate-only data |
+| `GET`, `POST` | `/api/workshops` | Admin or petugas (POST is admin-only) |
+| `POST` | `/api/reports` | Admin or assigned petugas |
+| `GET`, `PUT` | `/api/settings` | Admin |
+| `POST` | `/api/sensors/tubes` | Admin |
+| `POST` | `/api/sensors/readings` | ESP32/service using `x-api-key` |

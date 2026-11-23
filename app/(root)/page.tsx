@@ -35,7 +35,7 @@ export default function Home() {
             BBM di Surabaya–Sidoarjo.
           </p>
           <div className="site-hero-actions">
-            <Link className="site-button" href="/auth">Masuk ke dashboard</Link>
+            <Link className="site-button" href="/login">Masuk ke dashboard</Link>
             <Link className="site-text-link" href="#sistem">Lihat cara kerja</Link>
           </div>
           <p className="site-demo-note">Prototipe · data simulasi</p>
@@ -139,7 +139,7 @@ export default function Home() {
         </div>
       </section>
 
-      <Link className="site-cta-band" href="/auth">
+      <Link className="site-cta-band" href="/login">
         <span>Masuk untuk melihat dashboard dan laporan berizin.</span>
         <strong>Masuk</strong>
         <svg viewBox="0 0 48 48" aria-hidden="true">

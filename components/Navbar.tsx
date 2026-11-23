@@ -1,70 +1,5 @@
-import { Suspense } from "react";
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/server";
-
-async function AccountLinks() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
-
-  if (authError && authError.name !== "AuthSessionMissingError") {
-    throw authError;
-  }
-
-  if (!user) {
-    return (
-      <Link href="/auth" className="site-nav-action">
-        Login / Daftar
-      </Link>
-    );
-  }
-
-  const { data: profile, error } = await supabase
-    .from("profiles")
-    .select("role")
-    .eq("id", user.id)
-    .maybeSingle();
-
-  if (error) {
-    throw error;
-  }
-
-  if (profile?.role === "admin" || profile?.role === "petugas") {
-    return (
-      <>
-        <Link href="/stats" className="site-nav-link">
-          Statistik
-        </Link>
-        <Link
-          href="/daily-check"
-          className="site-nav-link"
-        >
-          Input Checking Harian
-        </Link>
-        {profile.role === "admin" && (
-          <>
-            <Link
-              href="/settings"
-              className="site-nav-link"
-            >
-              Pengaturan
-            </Link>
-            <Link
-              href="/admin"
-              className="site-nav-link"
-            >
-              Admin
-            </Link>
-          </>
-        )}
-      </>
-    );
-  }
-
-  return null;
-}
+import AccountLinks from "@/components/AccountLinks";
 
 export default function Navbar() {
   return (
@@ -92,9 +27,7 @@ export default function Navbar() {
             Tentang
           </Link>
           <div className="site-nav-account-links">
-            <Suspense fallback={null}>
-              <AccountLinks />
-            </Suspense>
+            <AccountLinks />
           </div>
         </div>
       </nav>

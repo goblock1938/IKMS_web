@@ -1,12 +1,11 @@
 "use client";
 
-import { startTransition, useActionState, useState } from "react";
-import { saveSettings, type SettingsState } from "@/app/(root)/settings/actions";
+import { useState } from "react";
 import { BLENDS, type Thresholds } from "@/lib/monitoring";
 
 type Tube = { id: string; code: string; location: string };
 
-const initialState: SettingsState = { status: "idle" };
+type SettingsState = { status: "idle" | "success" | "error"; message?: string };
 
 function Num({
   label,
@@ -46,7 +45,8 @@ export default function SettingsForm({
   tubes: Tube[];
   baselines: Record<string, [number, number, number]>;
 }) {
-  const [state, formAction, pending] = useActionState(saveSettings, initialState);
+  const [state, setState] = useState<SettingsState>({ status: "idle" });
+  const [pending, setPending] = useState(false);
   const [blend, setBlend] = useState<string>("E0");
 
   return (
@@ -54,8 +54,39 @@ export default function SettingsForm({
       className="report-form"
       onSubmit={(event) => {
         event.preventDefault();
-        const data = new FormData(event.currentTarget);
-        startTransition(() => formAction(data));
+        const formData = new FormData(event.currentTarget);
+        const submittedBaselines = tubes.flatMap((tube) => {
+          const values = [1, 2, 3].map((n) => formData.get(`baseline-${tube.id}-e${n}`));
+          if (values.every((value) => typeof value === "string" && value.trim() === "")) return [];
+          return [{
+            tubeId: tube.id,
+            e: values.map((value) => typeof value === "string" ? Number(value) : Number.NaN),
+          }];
+        });
+        setPending(true);
+        setState({ status: "idle" });
+        void fetch("/api/settings", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            kFactor: Number(formData.get("kFactor")),
+            hFactor: Number(formData.get("hFactor")),
+            waterThreshold: Number(formData.get("waterThreshold")),
+            layerThreshold: Number(formData.get("layerThreshold")),
+            blend: formData.get("blend"),
+            baselines: submittedBaselines,
+          }),
+        })
+          .then(async (response) => {
+            const result = (await response.json()) as { error?: string; message?: string };
+            if (!response.ok) {
+              setState({ status: "error", message: result.error ?? "Pengaturan belum tersimpan." });
+            } else {
+              setState({ status: "success", message: result.message ?? "Pengaturan tersimpan." });
+            }
+          })
+          .catch(() => setState({ status: "error", message: "Server tidak dapat dijangkau. Coba lagi." }))
+          .finally(() => setPending(false));
       }}
     >
       {!settings.saved && (
@@ -115,8 +146,8 @@ export default function SettingsForm({
 
         {tubes.length === 0 ? (
           <p className="panel-note">
-            Belum ada tabung sensor. Tambahkan lewat SQL Editor Supabase (tabel
-            sensor_tubes).
+            Belum ada tabung sensor. Admin dapat menambahkannya melalui
+            POST /api/sensors/tubes.
           </p>
         ) : (
           <div className="baseline-grid">

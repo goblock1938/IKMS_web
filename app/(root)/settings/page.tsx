@@ -1,9 +1,8 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
-import SettingsForm from "@/components/SettingsForm";
-import { getAlarmSettings, getSessionRole, getTubes } from "@/lib/data";
-import { createClient } from "@/lib/supabase/server";
+import SettingsLoader from "@/components/SettingsLoader";
+import { getSessionRole } from "@/lib/auth";
 
 export default function SettingsPage() {
   return (
@@ -14,49 +13,17 @@ export default function SettingsPage() {
           <p>Parameter CUSUM, ambang sensor, dan baseline tabung. Khusus admin.</p>
         </header>
         <Suspense fallback={<p className="panel-note">Memuat pengaturan…</p>}>
-          <SettingsLoader />
+          <SettingsGate />
         </Suspense>
       </div>
     </main>
   );
 }
 
-async function SettingsLoader() {
+async function SettingsGate() {
   await connection();
-  const supabase = await createClient();
-  const session = await getSessionRole(supabase);
-
-  if (!session) redirect("/auth");
+  const session = await getSessionRole();
+  if (!session) redirect("/login");
   if (session.role !== "admin") redirect("/stats");
-
-  const [settings, tubes, baselineRes] = await Promise.all([
-    getAlarmSettings(supabase),
-    getTubes(supabase),
-    supabase
-      .from("sensor_baselines")
-      .select("tube_id, fuel_blend, e1_hz, e2_hz, e3_hz")
-      .is("valid_to", null),
-  ]);
-  if (baselineRes.error) throw baselineRes.error;
-
-  const baselines: Record<string, [number, number, number]> = {};
-  for (const row of baselineRes.data ?? []) {
-    baselines[`${row.tube_id}:${row.fuel_blend}`] = [
-      Number(row.e1_hz),
-      Number(row.e2_hz),
-      Number(row.e3_hz),
-    ];
-  }
-
-  return (
-    <SettingsForm
-      settings={settings}
-      baselines={baselines}
-      tubes={tubes.map((tube) => ({
-        id: tube.id,
-        code: tube.tube_code,
-        location: tube.location ?? "",
-      }))}
-    />
-  );
+  return <SettingsLoader />;
 }
