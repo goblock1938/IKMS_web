@@ -16,6 +16,7 @@ next-env.d.ts
 .ref
 skills-lock.json
 /coverage
+/docs
 
 # local environment
 .env*

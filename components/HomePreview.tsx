@@ -8,8 +8,27 @@ import {
   sensorState,
 } from "@/lib/mock";
 
+const cx = (...classes: (string | false)[]) => classes.filter(Boolean).join(" ");
+const statusClass: Record<"hijau" | "kuning" | "merah" | "netral", string> = {
+  hijau: "bg-positive-bg text-positive-ink",
+  kuning: "bg-warning-bg text-warning-ink",
+  merah: "bg-negative-bg text-negative-ink",
+  netral: "bg-neutral-bg text-neutral-ink",
+};
+type ConditionLevel = keyof typeof statusClass;
+const previewCard = "min-h-[190px] rounded-lg border border-border bg-surface p-[22px] max-[720px]:p-4";
+const previewHeading = "flex items-start justify-between gap-4 max-[400px]:gap-2";
+const previewTitle = "m-0 text-[17px] font-medium tracking-[-0.02em] max-[720px]:text-[15px] max-[400px]:text-sm";
+const previewSubtitle = "mt-1 text-[13px] text-muted max-[400px]:text-[11px]";
+const miniStatus = "inline-flex min-h-[23px] shrink-0 items-center rounded px-2 py-0.5 text-xs font-medium leading-[1.3] whitespace-nowrap max-[400px]:text-[10px]";
+
 // Kondisi untuk beranda publik; seluruhnya dari data simulasi di lib/mock.ts.
-function getCondition() {
+function getCondition(): {
+  level: ConditionLevel;
+  label: string;
+  laporan: boolean;
+  sensor: boolean;
+} {
   const laporan = buildTrend().rows.at(-1)?.alarm ?? false;
   const sensor = SENSORS.some((item) => {
     const state = sensorState(item, DEFAULTS);
@@ -18,7 +37,8 @@ function getCondition() {
   if (laporan && sensor) {
     return { level: "merah", label: "Prioritas tinggi", laporan, sensor };
   }
-  if (sensor) return { level: "kuning", label: "Periksa tangki", laporan, sensor };
+  if (sensor)
+    return { level: "kuning", label: "Periksa tangki", laporan, sensor };
   if (laporan) return { level: "kuning", label: "Waspada", laporan, sensor };
   return { level: "hijau", label: "Normal", laporan, sensor };
 }
@@ -30,32 +50,38 @@ export function OverviewPreview() {
   const condition = getCondition();
 
   return (
-    <div className="site-app-frame" data-ui="app">
-      <div className="site-app-heading">
+    <div className="overflow-hidden rounded-lg border border-border bg-white p-[22px] text-[#111] max-[720px]:p-4 max-[400px]:p-3" data-ui="app">
+      <div className={cx(previewHeading, "max-[400px]:gap-2")}>
         <div>
-          <h2>Pemantauan mutu BBM</h2>
-          <p>Surabaya–Sidoarjo · simulasi</p>
+          <h2 className={previewTitle}>Pemantauan mutu BBM</h2>
+          <p className={previewSubtitle}>Surabaya–Sidoarjo · simulasi</p>
         </div>
-        <span className={`mini-status ${condition.level}`}>{condition.label}</span>
+        <span className={cx(miniStatus, statusClass[condition.level])}>
+          {condition.label}
+        </span>
       </div>
-      <div className="site-app-summary">
-        <div>
-          <span>Kendaraan bergejala hari ini</span>
-          <strong className="tabular">{today}</strong>
+      <div className="mt-7 grid grid-cols-[1.15fr_0.85fr] gap-5 max-[720px]:mt-5 max-[720px]:gap-3">
+        <div className="grid gap-[5px]">
+          <span className="text-xs text-muted max-[400px]:text-[11px]">Kendaraan bergejala hari ini</span>
+          <strong className="tabular-nums text-[27px] font-medium tracking-[-0.04em] max-[720px]:text-[23px] max-[400px]:text-xl">{today}</strong>
         </div>
-        <div>
-          <span>Area pantauan</span>
-          <strong>15 kecamatan</strong>
+        <div className="grid gap-[5px]">
+          <span className="text-xs text-muted max-[400px]:text-[11px]">Area pantauan</span>
+          <strong className="text-[27px] font-medium tracking-[-0.04em] max-[720px]:text-[23px] max-[400px]:text-xl">15 kecamatan</strong>
         </div>
       </div>
-      <div className="site-app-chart" role="img" aria-label="Grafik simulasi 7 hari laporan bergejala">
+      <div
+        className="mt-6 flex h-[142px] items-end gap-[9px] border-b border-[#dfe3e8] px-[5px] pb-px max-[720px]:mt-[18px] max-[720px]:h-[108px] max-[720px]:gap-1.5 max-[400px]:h-[94px]"
+        role="img"
+        aria-label="Grafik simulasi 7 hari laporan bergejala"
+      >
         {counts.map((count, index) => (
-          <div className="site-app-bar" key={`${index}-${count}`}>
-            <span style={{ height: `${Math.max(14, (count / max) * 100)}%` }} />
+          <div className="flex h-full flex-1 items-end" key={`${index}-${count}`}>
+            <span className="w-full bg-accent" style={{ height: `${Math.max(14, (count / max) * 100)}%` }} />
           </div>
         ))}
       </div>
-      <div className="site-app-dates">
+      <div className="mt-[9px] flex justify-between text-[11px] text-muted max-[720px]:text-[10px]">
         <span>28 Okt</span>
         <span>30 Okt</span>
         <span>01 Nov</span>
@@ -87,23 +113,28 @@ export function SensorPreview() {
           : "hijau";
 
   return (
-    <div className="sensor-preview" data-ui="app">
-      <div className="preview-heading">
+    <div className={previewCard} data-ui="app">
+      <div className={previewHeading}>
         <div>
-          <h3>Tabung T2</h3>
-          <p>{sensor.lokasi}</p>
+          <h3 className={previewTitle}>Tabung T2</h3>
+          <p className={previewSubtitle}>{sensor.lokasi}</p>
         </div>
-        <span className={`mini-status ${tone}`}>{label}</span>
+        <span className={cx(miniStatus, statusClass[tone])}>{label}</span>
       </div>
-      <div className="electrode-readings">
+      <div className="mt-[18px] grid gap-[9px]">
         {delta.map((value, index) => (
-          <div key={index}>
-            <span>E{index + 1} · {["bawah", "tengah", "atas"][index]}</span>
-            <strong className="tabular">{value > 0 ? "+" : ""}{value.toFixed(1)}%</strong>
+          <div className="flex justify-between gap-2.5 text-xs" key={index}>
+            <span className="text-muted">
+              E{index + 1} · {["bawah", "tengah", "atas"][index]}
+            </span>
+            <strong className="tabular-nums font-medium">
+              {value > 0 ? "+" : ""}
+              {value.toFixed(1)}%
+            </strong>
           </div>
         ))}
       </div>
-      <p className="sensor-preview-temperature">{sensor.suhu.toFixed(1)} °C</p>
+      <p className="mt-[13px] text-xs text-muted">{sensor.suhu.toFixed(1)} °C</p>
     </div>
   );
 }
@@ -112,53 +143,71 @@ export function ReportPreview() {
   const report = REPORTS[0];
 
   return (
-    <div className="report-preview" data-ui="app" aria-label="Cuplikan formulir laporan mekanik">
-      <div className="preview-heading">
+    <div
+      className={previewCard}
+      data-ui="app"
+      aria-label="Cuplikan formulir laporan mekanik"
+    >
+      <div className={previewHeading}>
         <div>
-          <h3>Laporan harian</h3>
-          <p>Contoh isian · {report.tanggal}</p>
+          <h3 className={previewTitle}>Laporan harian</h3>
+          <p className={previewSubtitle}>Contoh isian · {report.tanggal}</p>
         </div>
-        <span className="mini-status netral">Contoh</span>
+        <span className={cx(miniStatus, statusClass.netral)}>Contoh</span>
       </div>
-      <div className="report-preview-fields">
-        <div><span>Bengkel</span><strong>{report.bengkel}</strong></div>
-        <div><span>Kendaraan bergejala</span><strong>{report.bergejala}</strong></div>
-        <div><span>BBM terakhir</span><strong>{report.bbm}</strong></div>
+      <div className="mt-5 grid gap-[11px]">
+        <div className="flex justify-between gap-3 text-xs">
+          <span className="text-muted">Bengkel</span>
+          <strong className="max-w-[62%] overflow-hidden text-ellipsis whitespace-nowrap text-right font-medium">{report.bengkel}</strong>
+        </div>
+        <div className="flex justify-between gap-3 text-xs">
+          <span className="text-muted">Kendaraan bergejala</span>
+          <strong className="max-w-[62%] overflow-hidden text-ellipsis whitespace-nowrap text-right font-medium">{report.bergejala}</strong>
+        </div>
+        <div className="flex justify-between gap-3 text-xs">
+          <span className="text-muted">BBM terakhir</span>
+          <strong className="max-w-[62%] overflow-hidden text-ellipsis whitespace-nowrap text-right font-medium">{report.bbm}</strong>
+        </div>
       </div>
-      <p className="preview-footnote">Tanpa nama, nomor telepon, atau pelat pelanggan.</p>
+      <p className="mt-[13px] text-xs text-muted">
+        Tanpa nama, nomor telepon, atau pelat pelanggan.
+      </p>
     </div>
   );
 }
 
 export function DecisionPreview() {
   const condition = getCondition();
-  const activeCell = condition.sensor && condition.laporan ? "prioritas" : "pantau";
+  const activeCell =
+    condition.sensor && condition.laporan ? "prioritas" : "pantau";
 
   return (
-    <div className="decision-preview" data-ui="app">
-      <div className="preview-heading">
+    <div className={previewCard} data-ui="app">
+      <div className={previewHeading}>
         <div>
-          <h3>Tabel keputusan</h3>
-          <p>Laporan mekanik × sensor</p>
+          <h3 className={previewTitle}>Tabel keputusan</h3>
+          <p className={previewSubtitle}>Laporan mekanik × sensor</p>
         </div>
-        <span className={`mini-status ${condition.level}`}>{condition.label}</span>
+        <span className={cx(miniStatus, statusClass[condition.level])}>
+          {condition.label}
+        </span>
       </div>
-      <div className="decision-preview-grid">
-        <div className={activeCell === "pantau" ? "is-current" : ""}>
-          <span>Normal + normal</span>
-          <strong>Normal</strong>
+      <div className="mt-[18px] grid grid-cols-2 gap-2">
+        <div className={cx("min-h-14 bg-[#f5f6f7] p-2", activeCell === "pantau" && "bg-[#e9eef6]")}>
+          <span className="block text-[10px] leading-[1.3] text-muted">Normal + normal</span>
+          <strong className="mt-[5px] block text-[11px] font-medium leading-[1.3]">Normal</strong>
         </div>
-        <div>
-          <span>Normal + anomali</span>
-          <strong>Periksa tangki</strong>
+        <div className="min-h-14 bg-[#f5f6f7] p-2">
+          <span className="block text-[10px] leading-[1.3] text-muted">Normal + anomali</span>
+          <strong className="mt-[5px] block text-[11px] font-medium leading-[1.3]">Periksa tangki</strong>
         </div>
-        <div>
-          <span>Waspada + normal</span>
-          <strong>Waspada</strong>
+        <div className="min-h-14 bg-[#f5f6f7] p-2">
+          <span className="block text-[10px] leading-[1.3] text-muted">Waspada + normal</span>
+          <strong className="mt-[5px] block text-[11px] font-medium leading-[1.3]">Waspada</strong>
         </div>
-        <div className={activeCell === "prioritas" ? "is-current" : ""}>
-          <span>Waspada + anomali</span>
-          <strong>Prioritas tinggi</strong>
+        <div className={cx("min-h-14 bg-[#f5f6f7] p-2", activeCell === "prioritas" && "bg-[#e9eef6]")}>
+          <span className="block text-[10px] leading-[1.3] text-muted">Waspada + anomali</span>
+          <strong className="mt-[5px] block text-[11px] font-medium leading-[1.3]">Prioritas tinggi</strong>
         </div>
       </div>
     </div>

@@ -1,37 +1,11 @@
-"use client";
-
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { logout } from "@/app/actions/auth";
 
 export default function LogoutButton() {
-  const router = useRouter();
-  const [pending, setPending] = useState(false);
-  const [error, setError] = useState("");
-
-  async function logout() {
-    setError("");
-    setPending(true);
-    try {
-      const response = await fetch("/api/auth/logout", { method: "POST" });
-      if (!response.ok) {
-        setError("Sesi belum berhasil diakhiri.");
-        return;
-      }
-      router.replace("/");
-      router.refresh();
-    } catch {
-      setError("Server tidak dapat dijangkau. Coba lagi.");
-    } finally {
-      setPending(false);
-    }
-  }
-
   return (
-    <>
-      <button className="site-nav-link" type="button" onClick={logout} disabled={pending}>
-        {pending ? "Keluar…" : "Keluar"}
+    <form action={logout}>
+      <button className="inline-flex min-h-[42px] shrink-0 cursor-pointer items-center justify-center border-0 bg-transparent text-sm font-medium text-muted transition-colors hover:text-text max-[720px]:text-[13px] max-[400px]:text-xs" type="submit">
+        Keluar
       </button>
-      {error && <span role="alert" className="site-nav-link">{error}</span>}
-    </>
+    </form>
   );
 }

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "de98ef15-1f7e-456c-904f-224bf86873fc",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "/home/namira/Documents/code/IKMS_web/.archify/architecture-ikms-head-20261123-152918/candidate.json",
+  "output": "/home/namira/Documents/code/IKMS_web/.archify/architecture-ikms-head-20261123-152918/ikms-head.html",
+  "specification": {
+    "sha256": "a84af5976df7ab9e749399983314795ddecdd24833091be4cd07b5fd494db1e5",
+    "bytes": 5772
+  },
+  "artifact": {
+    "sha256": "d27ebb92d0ecb6494be89ba886fbca2d94177a897205378d5da579779c00d0bc",
+    "bytes": 757703
+  }
+}

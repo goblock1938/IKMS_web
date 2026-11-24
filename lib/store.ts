@@ -85,7 +85,7 @@ export type MemoryStore = {
 
 const globalForStore = globalThis as typeof globalThis & { ikmsStore?: MemoryStore };
 
-// shortcut: process memory only; use a persistent REST service when data must survive restarts or multiple server instances.
+// shortcut: process memory only; use a persistent backend when data must survive restarts or multiple server instances.
 export const store = (globalForStore.ikmsStore ??= {
   profiles: [],
   sessions: [],

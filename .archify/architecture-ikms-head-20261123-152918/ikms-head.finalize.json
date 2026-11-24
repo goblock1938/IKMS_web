@@ -1,0 +1,384 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "skipped",
+  "type": "architecture",
+  "quality": "showcase",
+  "startedAt": "2026-11-23T08:35:20.640Z",
+  "specification": {
+    "path": "/home/namira/Documents/code/IKMS_web/.archify/architecture-ikms-head-20261123-152918/candidate.json",
+    "sha256": "a84af5976df7ab9e749399983314795ddecdd24833091be4cd07b5fd494db1e5",
+    "bytes": 5772
+  },
+  "artifact": {
+    "path": "/home/namira/Documents/code/IKMS_web/.archify/architecture-ikms-head-20261123-152918/ikms-head.html",
+    "sha256": "d27ebb92d0ecb6494be89ba886fbca2d94177a897205378d5da579779c00d0bc",
+    "bytes": 757703
+  },
+  "stages": {
+    "validate": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": null,
+      "execution": "embedded-in-deliver",
+      "command": [
+        "/usr/bin/node-22",
+        "/home/namira/.agents/skills/archify/bin/archify.mjs",
+        "deliver",
+        "architecture",
+        "/home/namira/Documents/code/IKMS_web/.archify/architecture-ikms-head-20261123-152918/candidate.json",
+        "/home/namira/Documents/code/IKMS_web/.archify/architecture-ikms-head-20261123-152918/ikms-head.html",
+        "--quality",
+        "showcase",
+        "--repo-root",
+        "/home/namira/Documents/code/IKMS_web",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "ok": true,
+        "command": "validate",
+        "specification": {
+          "sha256": "a84af5976df7ab9e749399983314795ddecdd24833091be4cd07b5fd494db1e5",
+          "bytes": 5772
+        },
+        "validation": {
+          "checksPassed": 9,
+          "checkCount": 9,
+          "compositionProfile": "showcase",
+          "compositionStatus": "pass",
+          "errors": 0,
+          "warnings": 0
+        }
+      }
+    },
+    "deliver": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 1642,
+      "command": [
+        "/usr/bin/node-22",
+        "/home/namira/.agents/skills/archify/bin/archify.mjs",
+        "deliver",
+        "architecture",
+        "/home/namira/Documents/code/IKMS_web/.archify/architecture-ikms-head-20261123-152918/candidate.json",
+        "/home/namira/Documents/code/IKMS_web/.archify/architecture-ikms-head-20261123-152918/ikms-head.html",
+        "--quality",
+        "showcase",
+        "--repo-root",
+        "/home/namira/Documents/code/IKMS_web",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "receiptId": "de98ef15-1f7e-456c-904f-224bf86873fc",
+        "ok": true,
+        "command": "deliver",
+        "type": "architecture",
+        "input": "/home/namira/Documents/code/IKMS_web/.archify/architecture-ikms-head-20261123-152918/candidate.json",
+        "output": "/home/namira/Documents/code/IKMS_web/.archify/architecture-ikms-head-20261123-152918/ikms-head.html",
+        "specification": {
+          "sha256": "a84af5976df7ab9e749399983314795ddecdd24833091be4cd07b5fd494db1e5",
+          "bytes": 5772
+        },
+        "artifact": {
+          "sha256": "d27ebb92d0ecb6494be89ba886fbca2d94177a897205378d5da579779c00d0bc",
+          "bytes": 757703
+        },
+        "validation": {
+          "checksPassed": 9,
+          "checkCount": 9,
+          "compositionProfile": "showcase",
+          "compositionStatus": "pass",
+          "errors": 0,
+          "warnings": 0
+        },
+        "evidence": {
+          "verified": true,
+          "repository": "git@github.com:goblock1938/IKMS_web",
+          "revision": "2f8950ad8c55bced07086d85f65137ec44ab0ff6",
+          "references": 16,
+          "linkMode": "local-only"
+        },
+        "update": {
+          "status": "unavailable",
+          "installedVersion": null,
+          "availableVersion": null,
+          "releaseNotes": null,
+          "checkedAt": null,
+          "source": null,
+          "noticeRequired": false,
+          "noticeText": null,
+          "reason": "disabled"
+        }
+      },
+      "stderr": "archify: meta.locale \"id\" has no built-in catalog and no meta.translations; the Viewer chrome and <html lang> fall back to English."
+    },
+    "check": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 560,
+      "command": [
+        "/usr/bin/node-22",
+        "/home/namira/.agents/skills/archify/bin/archify.mjs",
+        "check",
+        "/home/namira/Documents/code/IKMS_web/.archify/architecture-ikms-head-20261123-152918/ikms-head.html",
+        "--require-provenance"
+      ],
+      "receipt": {
+        "ok": true,
+        "file": "/home/namira/Documents/code/IKMS_web/.archify/architecture-ikms-head-20261123-152918/ikms-head.html",
+        "artifact": {
+          "sha256": "d27ebb92d0ecb6494be89ba886fbca2d94177a897205378d5da579779c00d0bc",
+          "bytes": 757703
+        },
+        "checks": [
+          {
+            "name": "single_svg",
+            "ok": true,
+            "details": [
+              "found 1 <svg> block(s)"
+            ]
+          },
+          {
+            "name": "finite_svg",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "orthogonal_arrows",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "label_route_clearance",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "relationship_crossings",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "relationship_corridors",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "container_border_runs",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "route_rhythm",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "legend_clearance",
+            "ok": true,
+            "details": []
+          }
+        ],
+        "composition": {
+          "schemaVersion": 1,
+          "profile": "showcase",
+          "status": "pass",
+          "summary": {
+            "errors": 0,
+            "warnings": 0
+          },
+          "metrics": {
+            "properCrossings": 0,
+            "resolvedCrossovers": 0,
+            "ambiguousCorridors": 0,
+            "arrowheadCollisions": 0,
+            "containerBorderRuns": 0,
+            "labelRouteClearanceIssues": 0,
+            "labelCanvasOverflowIssues": 0,
+            "minLabelRouteClearance": 80.8,
+            "desktopReadabilityIssues": 0,
+            "viewportHeightIssues": 0,
+            "minProjectedNodeTextPx": 7.5,
+            "maxBends": 0,
+            "routesOverSuggestedBends": 0,
+            "maxStretch": 1,
+            "routesOverSuggestedStretch": 0,
+            "minSegmentPx": 110,
+            "minInteriorSegmentPx": null,
+            "shortSegmentCount": 0,
+            "shortEndpointSegmentCount": 0,
+            "shortInteriorSegmentCount": 0,
+            "microSegmentCount": 0
+          },
+          "suggestedLimits": {
+            "bendsPerRelationship": 2,
+            "stretch": 1.35,
+            "segmentPx": 16,
+            "microSegmentPx": 8
+          },
+          "routeReview": {
+            "crossings": [],
+            "detours": []
+          },
+          "leadingSpace": {
+            "measured": true,
+            "emptyTopPx": 50,
+            "emptyTopRatio": 0.068,
+            "occupiedTop": 50,
+            "viewBoxTop": 0,
+            "canvasHeight": 738,
+            "typicalNodeHeight": 100,
+            "reviewSuggested": false
+          },
+          "desktopReadability": {
+            "budgetBasis": "recognized-declared-wide",
+            "readerContract": "declared-wide-v1",
+            "availableDiagramWidth": 1181.25,
+            "actualBudgetPx": 1181.25,
+            "actualReaderWidth": 1211.25,
+            "desiredReaderWidth": 1211.25,
+            "viewportCap": 1376,
+            "limit": "source-size",
+            "requestedTargetPx": 7.5,
+            "requestedTargetMet": true,
+            "hardFloorPx": 6,
+            "hardFloorMet": true,
+            "minimumOwner": {
+              "kind": "edge",
+              "id": "browser-to-ui",
+              "from": "browser",
+              "to": "web-ui"
+            },
+            "minimumSourceTextPx": 8,
+            "minimumProjectedTextPx": 7.5,
+            "semanticTextCount": 20
+          },
+          "issues": []
+        },
+        "provenance": "current",
+        "deliveryReceiptId": "de98ef15-1f7e-456c-904f-224bf86873fc"
+      }
+    },
+    "browser-check": {
+      "status": "skipped",
+      "exitCode": 2,
+      "durationMs": 36,
+      "command": [
+        "/usr/bin/node-22",
+        "/home/namira/.agents/skills/archify/bin/archify.mjs",
+        "browser-check",
+        "/home/namira/Documents/code/IKMS_web/.archify/architecture-ikms-head-20261123-152918/ikms-head.html",
+        "--json",
+        "--require-provenance"
+      ],
+      "execution": "in-process",
+      "receipt": {
+        "schemaVersion": 1,
+        "ok": false,
+        "command": "browser-check",
+        "evidenceKind": "automated-browser",
+        "status": "skipped",
+        "visualReview": "not-requested",
+        "provenance": "current",
+        "deliveryReceiptId": "de98ef15-1f7e-456c-904f-224bf86873fc",
+        "artifact": {
+          "path": "/home/namira/Documents/code/IKMS_web/.archify/architecture-ikms-head-20261123-152918/ikms-head.html",
+          "sha256": "d27ebb92d0ecb6494be89ba886fbca2d94177a897205378d5da579779c00d0bc",
+          "bytes": 757703
+        },
+        "state": {
+          "detail": "read",
+          "motion": "still"
+        },
+        "chrome": {
+          "status": "unavailable",
+          "executable": null
+        },
+        "diagnostics": [
+          {
+            "code": "viewer/chrome-unavailable",
+            "severity": "warning",
+            "message": "Chrome or Chromium is unavailable. Set ARCHIFY_CHROME to its executable path.",
+            "subject": {
+              "artifact": "/home/namira/Documents/code/IKMS_web/.archify/architecture-ikms-head-20261123-152918/ikms-head.html"
+            },
+            "evidence": {
+              "executable": null
+            },
+            "supportedFixes": [
+              "set ARCHIFY_CHROME to a Chrome or Chromium executable and rerun browser-check"
+            ]
+          }
+        ],
+        "containment": {
+          "status": "skipped",
+          "policy": "fit-or-reader-declared-readable-vertical-scroll",
+          "viewports": []
+        },
+        "themeStates": {
+          "status": "skipped",
+          "viewports": []
+        },
+        "readability": {
+          "status": "skipped",
+          "minimumProjectedNodeTextPx": 6,
+          "viewports": []
+        },
+        "viewerChrome": {
+          "status": "skipped",
+          "viewports": []
+        },
+        "captures": {
+          "status": "not-requested",
+          "screenshots": [],
+          "contactSheet": null
+        },
+        "sidecars": {
+          "receipt": "ikms-head.browser-check.json",
+          "files": []
+        },
+        "error": "Chrome or Chromium is unavailable. Set ARCHIFY_CHROME to its executable path."
+      }
+    }
+  },
+  "diagnostics": [
+    {
+      "code": "viewer/chrome-unavailable",
+      "severity": "warning",
+      "message": "Chrome or Chromium is unavailable. Set ARCHIFY_CHROME to its executable path.",
+      "subject": {
+        "artifact": "/home/namira/Documents/code/IKMS_web/.archify/architecture-ikms-head-20261123-152918/ikms-head.html"
+      },
+      "evidence": {
+        "executable": null
+      },
+      "supportedFixes": [
+        "set ARCHIFY_CHROME to a Chrome or Chromium executable and rerun browser-check"
+      ]
+    }
+  ],
+  "evidence": {
+    "receipt": "/home/namira/Documents/code/IKMS_web/.archify/architecture-ikms-head-20261123-152918/ikms-head.finalize.json",
+    "summaryReceipt": "/home/namira/Documents/code/IKMS_web/.archify/architecture-ikms-head-20261123-152918/ikms-head.finalize-summary.json",
+    "browserCheckReceipt": "/home/namira/Documents/code/IKMS_web/.archify/architecture-ikms-head-20261123-152918/ikms-head.browser-check.json"
+  },
+  "visualReview": "not-requested",
+  "failedStage": "browser-check",
+  "finishedAt": "2026-11-23T08:35:23.276Z",
+  "durationMs": 2635,
+  "update": {
+    "status": "update_available",
+    "installedVersion": "3.0.1",
+    "availableVersion": "3.3.0",
+    "releaseNotes": "https://github.com/tt-a1i/archify/releases/tag/v3.3.0",
+    "severity": "normal",
+    "checkedAt": "2026-11-23T08:35:21.346Z",
+    "source": "network",
+    "noticeRequired": true,
+    "noticeText": "Archify update: 3.0.1 → 3.3.0. A newer release is available. Release notes: https://github.com/tt-a1i/archify/releases/tag/v3.3.0. The installed Skill has not changed; ask to snooze or ignore this reminder.",
+    "eventKey": "archify@sha256:00e4ff53267aee7dabf22ed333360cd3e380db20271a50264ae146ee25cf2538"
+  }
+}

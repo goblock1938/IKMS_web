@@ -1,10 +1,12 @@
+"use server";
+
 import { randomUUID } from "node:crypto";
+import { revalidatePath } from "next/cache";
 import { getSessionRole } from "@/lib/auth";
-import { rejectCrossOrigin } from "@/lib/http";
 import { FUEL_OPTIONS, jakartaDate } from "@/lib/monitoring";
 import { store } from "@/lib/store";
 
-type ReportBody = {
+type ReportInput = {
   workshopId?: unknown;
   date?: unknown;
   vehiclesChecked?: unknown;
@@ -25,21 +27,18 @@ type ReportBody = {
 const isString = (value: unknown): value is string => typeof value === "string";
 const isPartStatus = (value: unknown) => value === "normal" || value === "tidak_normal";
 
-export async function POST(request: Request) {
-  const rejected = rejectCrossOrigin(request);
-  if (rejected) return rejected;
+export async function submitReport(
+  body: ReportInput,
+): Promise<{ id: string } | { error: string }> {
   const session = await getSessionRole();
-  if (!session) return Response.json({ error: "Autentikasi diperlukan." }, { status: 401 });
+  if (!session) return { error: "Autentikasi diperlukan." };
   if (session.role !== "admin" && session.role !== "petugas") {
-    return Response.json({ error: "Anda tidak memiliki izin untuk mengirim laporan." }, { status: 403 });
+    return { error: "Anda tidak memiliki izin untuk mengirim laporan." };
+  }
+  if (typeof body !== "object" || body === null || Array.isArray(body)) {
+    return { error: "Format data tidak valid." };
   }
 
-  let body: ReportBody;
-  try {
-    body = await request.json();
-  } catch {
-    return Response.json({ error: "Format data tidak valid." }, { status: 400 });
-  }
   const {
     workshopId,
     date,
@@ -65,61 +64,69 @@ export async function POST(request: Request) {
     new Date(`${date}T00:00:00Z`).toISOString().slice(0, 10) === date;
 
   if (!isString(workshopId) || !/^[0-9a-f-]{36}$/i.test(workshopId)) {
-    return Response.json({ error: "Pilih bengkel." }, { status: 400 });
+    return { error: "Pilih bengkel." };
   }
-  if (!validDate || (date as string) > jakartaDate()) {
-    return Response.json({ error: "Tanggal laporan tidak valid." }, { status: 400 });
+  if (!validDate || date > jakartaDate()) {
+    return { error: "Tanggal laporan tidak valid." };
   }
   if (
+    typeof vehiclesChecked !== "number" ||
     !Number.isInteger(vehiclesChecked) ||
+    typeof vehiclesSymptomatic !== "number" ||
     !Number.isInteger(vehiclesSymptomatic) ||
-    (vehiclesChecked as number) < 0 ||
-    (vehiclesChecked as number) > 99999 ||
-    (vehiclesSymptomatic as number) < 0 ||
-    (vehiclesSymptomatic as number) > (vehiclesChecked as number)
+    vehiclesChecked < 0 ||
+    vehiclesChecked > 99999 ||
+    vehiclesSymptomatic < 0 ||
+    vehiclesSymptomatic > vehiclesChecked
   ) {
-    return Response.json({ error: "Jumlah kendaraan tidak valid." }, { status: 400 });
+    return { error: "Jumlah kendaraan tidak valid." };
   }
   if (
-    typeof fuelType !== "string" ||
+    !isString(fuelType) ||
     !FUEL_OPTIONS.some((option) => option.value === fuelType)
   ) {
-    return Response.json({ error: "Pilih jenis BBM." }, { status: 400 });
+    return { error: "Pilih jenis BBM." };
   }
-  if (fuelType === "lainnya" && (!isString(fuelOther) || !fuelOther.trim() || fuelOther.length > 100)) {
-    return Response.json({ error: "Tulis jenis BBM lainnya (maksimal 100 karakter)." }, { status: 400 });
+  if (
+    fuelType === "lainnya" &&
+    (!isString(fuelOther) || !fuelOther.trim() || fuelOther.length > 100)
+  ) {
+    return { error: "Tulis jenis BBM lainnya (maksimal 100 karakter)." };
   }
   if (
     !isPartStatus(sparkPlugStatus) ||
     !isPartStatus(coilStatus) ||
     !isPartStatus(cdiEcuStatus) ||
     !isPartStatus(batteryStatus) ||
-    !["ya", "tidak", "tidak_dicek"].includes(String(waterSedimentStatus))
+    !isString(waterSedimentStatus) ||
+    !["ya", "tidak", "tidak_dicek"].includes(waterSedimentStatus)
   ) {
-    return Response.json({ error: "Lengkapi pemeriksaan kelistrikan dan air/endapan." }, { status: 400 });
+    return { error: "Lengkapi pemeriksaan kelistrikan dan air/endapan." };
   }
   if (
     symptoms.some((symptom) => !isString(symptom) || !allowedSymptoms.has(symptom)) ||
-    ((vehiclesSymptomatic as number) > 0 && symptoms.length === 0)
+    (vehiclesSymptomatic > 0 && symptoms.length === 0)
   ) {
-    return Response.json({ error: "Pilih gejala yang valid." }, { status: 400 });
+    return { error: "Pilih gejala yang valid." };
   }
   if (
     (spbu !== undefined && (!isString(spbu) || spbu.length > 120)) ||
     (notes !== undefined && (!isString(notes) || notes.length > 1000)) ||
     (photoUrl !== undefined && !isString(photoUrl))
   ) {
-    return Response.json({ error: "Catatan, SPBU, atau tautan foto tidak valid." }, { status: 400 });
+    return { error: "Catatan, SPBU, atau tautan foto tidak valid." };
   }
 
   let normalizedPhoto: string | null = null;
   if (isString(photoUrl) && photoUrl.trim()) {
     try {
       const parsed = new URL(photoUrl);
-      if (!["http:", "https:"].includes(parsed.protocol) || photoUrl.length > 2000) throw new Error();
+      if (!["http:", "https:"].includes(parsed.protocol) || photoUrl.length > 2000) {
+        throw new Error();
+      }
       normalizedPhoto = parsed.toString();
     } catch {
-      return Response.json({ error: "Tautan foto harus berupa alamat http(s) yang valid." }, { status: 400 });
+      return { error: "Tautan foto harus berupa alamat http(s) yang valid." };
     }
   }
 
@@ -129,39 +136,39 @@ export async function POST(request: Request) {
       item.isActive &&
       (session.role === "admin" || item.memberIds.includes(session.user.id)),
   );
-  if (!workshop) {
-    return Response.json({ error: "Bengkel tidak tersedia untuk akun Anda." }, { status: 403 });
-  }
+  if (!workshop) return { error: "Bengkel tidak tersedia untuk akun Anda." };
+
   let reportNotes = isString(notes) && notes.trim() ? notes.trim() : null;
   const stationName = isString(spbu) ? spbu.trim() : "";
   if (stationName) {
-    reportNotes = reportNotes ? `SPBU: ${stationName}\n${reportNotes}` : `SPBU: ${stationName}`;
+    reportNotes = reportNotes
+      ? `SPBU: ${stationName}\n${reportNotes}`
+      : `SPBU: ${stationName}`;
   }
 
   if (store.reports.some((report) => report.workshopId === workshopId && report.reportDate === date)) {
-    return Response.json(
-      { error: "Bengkel ini sudah mengirim laporan untuk tanggal tersebut." },
-      { status: 409 },
-    );
+    return { error: "Bengkel ini sudah mengirim laporan untuk tanggal tersebut." };
   }
+
   const id = randomUUID();
   store.reports.push({
     id,
     workshopId,
-    reportDate: date as string,
-    vehiclesChecked: vehiclesChecked as number,
-    vehiclesSymptomatic: vehiclesSymptomatic as number,
+    reportDate: date,
+    vehiclesChecked,
+    vehiclesSymptomatic,
     symptoms: symptoms as string[],
-    fuelType: fuelType as string,
-    sparkPlugStatus: sparkPlugStatus as string,
-    coilStatus: coilStatus as string,
-    cdiEcuStatus: cdiEcuStatus as string,
-    batteryStatus: batteryStatus as string,
-    waterSedimentStatus: waterSedimentStatus as string,
+    fuelType,
+    sparkPlugStatus,
+    coilStatus,
+    cdiEcuStatus,
+    batteryStatus,
+    waterSedimentStatus,
     photoUrl: normalizedPhoto,
     notes: reportNotes,
     createdBy: session.user.id,
     createdAt: new Date().toISOString(),
   });
-  return Response.json({ id }, { status: 201 });
+  revalidatePath("/stats");
+  return { id };
 }

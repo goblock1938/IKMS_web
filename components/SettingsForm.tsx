@@ -1,11 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useActionState, useState } from "react";
 import { BLENDS, type Thresholds } from "@/lib/monitoring";
+import { saveSettings } from "@/app/actions/settings";
 
 type Tube = { id: string; code: string; location: string };
-
-type SettingsState = { status: "idle" | "success" | "error"; message?: string };
 
 function Num({
   label,
@@ -19,11 +18,11 @@ function Num({
   hint?: string;
 }) {
   return (
-    <label className="report-field">
-      <span className="report-field-label">{label}</span>
-      {hint && <span className="report-field-hint">{hint}</span>}
+    <label className="block min-w-0">
+      <span className="mb-2 block text-sm font-medium">{label}</span>
+      {hint && <span className="mb-2 block text-xs text-muted">{hint}</span>}
       <input
-        className="report-input tabular"
+        className="min-h-11 w-full rounded-md border border-control bg-white px-3 py-2 text-sm tabular-nums focus-visible:border-accent"
         name={name}
         type="number"
         step="any"
@@ -45,58 +44,19 @@ export default function SettingsForm({
   tubes: Tube[];
   baselines: Record<string, [number, number, number]>;
 }) {
-  const [state, setState] = useState<SettingsState>({ status: "idle" });
-  const [pending, setPending] = useState(false);
+  const [state, action, pending] = useActionState(saveSettings, null);
   const [blend, setBlend] = useState<string>("E0");
 
   return (
-    <form
-      className="report-form"
-      onSubmit={(event) => {
-        event.preventDefault();
-        const formData = new FormData(event.currentTarget);
-        const submittedBaselines = tubes.flatMap((tube) => {
-          const values = [1, 2, 3].map((n) => formData.get(`baseline-${tube.id}-e${n}`));
-          if (values.every((value) => typeof value === "string" && value.trim() === "")) return [];
-          return [{
-            tubeId: tube.id,
-            e: values.map((value) => typeof value === "string" ? Number(value) : Number.NaN),
-          }];
-        });
-        setPending(true);
-        setState({ status: "idle" });
-        void fetch("/api/settings", {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            kFactor: Number(formData.get("kFactor")),
-            hFactor: Number(formData.get("hFactor")),
-            waterThreshold: Number(formData.get("waterThreshold")),
-            layerThreshold: Number(formData.get("layerThreshold")),
-            blend: formData.get("blend"),
-            baselines: submittedBaselines,
-          }),
-        })
-          .then(async (response) => {
-            const result = (await response.json()) as { error?: string; message?: string };
-            if (!response.ok) {
-              setState({ status: "error", message: result.error ?? "Pengaturan belum tersimpan." });
-            } else {
-              setState({ status: "success", message: result.message ?? "Pengaturan tersimpan." });
-            }
-          })
-          .catch(() => setState({ status: "error", message: "Server tidak dapat dijangkau. Coba lagi." }))
-          .finally(() => setPending(false));
-      }}
-    >
+    <form className="grid gap-5 rounded-lg border border-border bg-surface p-6" action={action}>
       {!settings.saved && (
-        <p className="panel-note">
+        <p className="m-0 text-xs text-muted">
           Belum ada pengaturan tersimpan. Nilai di bawah adalah bawaan; simpan untuk
           mengaktifkannya.
         </p>
       )}
 
-      <div className="report-form-columns">
+      <div className="grid grid-cols-1 gap-[18px] md:grid-cols-2">
         <Num
           label="Faktor k"
           name="kFactor"
@@ -123,17 +83,17 @@ export default function SettingsForm({
         />
       </div>
 
-      <fieldset className="report-field">
-        <legend>Baseline tiap tabung (Hz)</legend>
-        <p className="report-field-hint">
+      <fieldset className="w-full min-w-0 border-0 p-0">
+        <legend className="mb-2 w-full text-sm font-medium">Baseline tiap tabung (Hz)</legend>
+        <p className="mb-2 text-xs text-muted">
           Mengubah nilai membuat versi baru; versi lama tetap tersimpan. Kosongkan
           untuk tidak mengubah.
         </p>
 
-        <label className="report-field">
-          <span className="report-field-label">Campuran BBM acuan</span>
+        <label className="block min-w-0">
+          <span className="mb-2 block text-sm font-medium">Campuran BBM acuan</span>
           <select
-            className="report-input"
+            className="min-h-11 w-full rounded-md border border-control bg-white px-3 py-2 text-sm focus-visible:border-accent"
             name="blend"
             value={blend}
             onChange={(event) => setBlend(event.target.value)}
@@ -145,24 +105,23 @@ export default function SettingsForm({
         </label>
 
         {tubes.length === 0 ? (
-          <p className="panel-note">
-            Belum ada tabung sensor. Admin dapat menambahkannya melalui
-            POST /api/sensors/tubes.
+          <p className="mt-3 text-xs text-muted">
+            Belum ada tabung sensor yang terdaftar.
           </p>
         ) : (
-          <div className="baseline-grid">
+          <div className="mt-3.5 grid gap-2.5">
             {tubes.map((tube) => {
               const current = baselines[`${tube.id}:${blend}`];
               return (
-                <div className="baseline-row" key={tube.id}>
-                  <span>
+                <div className="grid grid-cols-[minmax(72px,1.1fr)_repeat(3,minmax(0,1fr))] items-center gap-2 bg-zinc-50 p-2" key={tube.id}>
+                  <span className="wrap-anywhere text-[13px] font-medium">
                     {tube.code}
                     {tube.location && ` · ${tube.location}`}
                   </span>
                   {[0, 1, 2].map((index) => (
                     <input
                       key={`${blend}-${index}-${current?.[index] ?? ""}`}
-                      className="report-input tabular"
+                      className="min-h-11 w-full min-w-0 rounded-md border border-control bg-white px-2.5 py-2 text-sm tabular-nums placeholder:text-zinc-600 focus-visible:border-accent"
                       name={`baseline-${tube.id}-e${index + 1}`}
                       type="number"
                       step="any"
@@ -180,13 +139,13 @@ export default function SettingsForm({
         )}
       </fieldset>
 
-      {state.status === "error" && (
-        <p className="report-error" role="alert">{state.message}</p>
+      {state?.status === "error" && (
+        <p className="m-0 text-[13px] text-negative-ink" role="alert">{state.message}</p>
       )}
-      {state.status === "success" && (
-        <p className="panel-note" role="status">{state.message}</p>
+      {state?.status === "success" && (
+        <p className="m-0 text-xs text-muted" role="status">{state.message}</p>
       )}
-      <button className="report-submit" type="submit" disabled={pending}>
+      <button className="min-h-12 rounded-md bg-text px-4 text-sm font-semibold text-white transition hover:-translate-y-px hover:bg-[#34383d] disabled:cursor-not-allowed disabled:opacity-60" type="submit" disabled={pending}>
         {pending ? "Menyimpan…" : "Simpan pengaturan"}
       </button>
     </form>

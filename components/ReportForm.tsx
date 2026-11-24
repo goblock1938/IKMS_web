@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo, useState, useTransition } from "react";
 import {
   CameraIcon,
   CircleCheckIcon,
@@ -11,14 +11,15 @@ import {
   ShieldCheckIcon,
 } from "@/components/Icons";
 import { FUEL_OPTIONS } from "@/lib/monitoring";
+import { submitReport } from "@/app/actions/reports";
 
 export type WorkshopOption = { id: string; name: string; district: string; city: string };
 
 const SYMPTOMS = [
   { key: "mbrebet", label: "Mbrebet" },
   { key: "mogok", label: "Mogok" },
-  { key: "susahHidup", label: "Susah hidup" },
-  { key: "tenagaTurun", label: "Tenaga turun" },
+  { key: "susah_hidup", label: "Susah hidup" },
+  { key: "tenaga_turun", label: "Tenaga turun" },
 ] as const;
 type SymptomKey = (typeof SYMPTOMS)[number]["key"];
 
@@ -108,7 +109,7 @@ function ReportFormInner({
   onReset: () => void;
 }) {
   const [state, setState] = useState<ReportState>({ status: "idle" });
-  const [pending, setPending] = useState(false);
+  const [pending, startTransition] = useTransition();
   const [workshopId, setWorkshopId] = useState(workshops.length === 1 ? workshops[0].id : "");
   const [date, setDate] = useState(today);
   const [checked, setChecked] = useState(10);
@@ -116,8 +117,8 @@ function ReportFormInner({
   const [symptoms, setSymptoms] = useState<Record<SymptomKey, boolean>>({
     mbrebet: false,
     mogok: false,
-    susahHidup: false,
-    tenagaTurun: false,
+    susah_hidup: false,
+    tenaga_turun: false,
   });
   const [fuel, setFuel] = useState("");
   const [fuelOther, setFuelOther] = useState("");
@@ -157,9 +158,8 @@ function ReportFormInner({
               : null;
   const canSubmit = hint === null && Boolean(date) && !pending;
 
-  async function submit() {
+  function submit() {
     if (!canSubmit) return;
-    setPending(true);
     setState({ status: "idle" });
     const payload = {
       workshopId,
@@ -179,23 +179,16 @@ function ReportFormInner({
       photoUrl: photo.trim(),
       notes: notes.trim(),
     };
-    try {
-      const response = await fetch("/api/reports", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      const result = (await response.json()) as { error?: string };
-      if (!response.ok) {
-        setState({ status: "error", message: result.error ?? "Laporan belum tersimpan." });
-      } else {
-        setState({ status: "success" });
+    startTransition(async () => {
+      try {
+        const result = await submitReport(payload);
+        setState("error" in result
+          ? { status: "error", message: result.error }
+          : { status: "success" });
+      } catch {
+        setState({ status: "error", message: "Laporan belum tersimpan. Coba lagi." });
       }
-    } catch {
-      setState({ status: "error", message: "Server tidak dapat dijangkau. Coba lagi." });
-    } finally {
-      setPending(false);
-    }
+    });
   }
 
   if (state.status === "success") {

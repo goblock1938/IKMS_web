@@ -1,33 +1,11 @@
-"use client";
+import ReportForm from "@/components/ReportForm";
+import { getSessionRole } from "@/lib/auth";
+import { getWorkshopsForUser } from "@/lib/data";
 
-import { useEffect, useState } from "react";
-import ReportForm, { type WorkshopOption } from "@/components/ReportForm";
-
-export default function ReportFormLoader({ today }: { today: string }) {
-  const [workshops, setWorkshops] = useState<WorkshopOption[] | null>(null);
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    fetch("/api/workshops", { cache: "no-store" })
-      .then(async (response) => {
-        const result = (await response.json()) as {
-          workshops?: WorkshopOption[];
-          error?: string;
-        };
-        if (!response.ok) throw new Error(result.error ?? "Daftar bengkel gagal dimuat.");
-        setWorkshops(result.workshops ?? []);
-      })
-      .catch((cause: unknown) =>
-        setError(cause instanceof Error ? cause.message : "Daftar bengkel gagal dimuat."),
-      );
-  }, []);
-
-  if (error) {
-    return <p className="mx-auto max-w-xl rounded-xl bg-red-50 p-4 text-sm text-red-800" role="alert">{error}</p>;
-  }
-  if (!workshops) {
-    return <p className="mx-auto max-w-xl p-4 text-sm text-zinc-500">Memuat daftar bengkel…</p>;
-  }
+export default async function ReportFormLoader({ today }: { today: string }) {
+  const session = await getSessionRole();
+  if (!session) return null;
+  const workshops = getWorkshopsForUser(session);
   if (workshops.length === 0) {
     return (
       <main className="mx-auto w-full max-w-xl flex-1 px-4 py-6">

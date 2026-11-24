@@ -1,0 +1,244 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Arsitektur IKMS di HEAD",
+    "locale": "id",
+    "output": ".archify/architecture-ikms-head-20261123-152918/ikms-head.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "git@github.com:goblock1938/IKMS_web.git",
+      "link_mode": "local-only",
+      "revision": "2f8950ad8c55bced07086d85f65137ec44ab0ff6"
+    }
+  },
+  "components": [
+    {
+      "id": "browser",
+      "type": "external",
+      "label": "Browser",
+      "sublabel": "Guest · admin",
+      "pos": [40, 300],
+      "size": [150, 80],
+      "sources": [
+        {
+          "path": "components/AuthForm.tsx",
+          "line": 22,
+          "end_line": 28,
+          "label": "Login request"
+        }
+      ]
+    },
+    {
+      "id": "web-ui",
+      "type": "frontend",
+      "label": "IKMS Web UI",
+      "sublabel": "Next.js pages + client components",
+      "pos": [300, 290],
+      "size": [200, 100],
+      "sources": [
+        {
+          "path": "components/AuthForm.tsx",
+          "line": 16,
+          "end_line": 35,
+          "label": "Login form"
+        },
+        {
+          "path": "components/DashboardClient.tsx",
+          "line": 20,
+          "end_line": 34,
+          "label": "Dashboard fetch"
+        },
+        {
+          "path": "components/ReportForm.tsx",
+          "line": 182,
+          "end_line": 198,
+          "label": "Report submission"
+        }
+      ]
+    },
+    {
+      "id": "internal-api",
+      "type": "backend",
+      "label": "REST Route Handlers",
+      "sublabel": "Next.js · /api/*",
+      "pos": [685, 290],
+      "size": [210, 100],
+      "sources": [
+        {
+          "path": "app/api/dashboard/route.ts",
+          "line": 1,
+          "end_line": 5,
+          "label": "Public dashboard GET"
+        },
+        {
+          "path": "app/api/reports/route.ts",
+          "line": 141,
+          "end_line": 166,
+          "label": "Validated report write"
+        },
+        {
+          "path": "app/api/settings/route.ts",
+          "line": 8,
+          "end_line": 20,
+          "label": "Admin-protected settings"
+        }
+      ]
+    },
+    {
+      "id": "cookie-auth",
+      "type": "security",
+      "label": "Cookie Auth",
+      "sublabel": "HS256 · HttpOnly · 7 days",
+      "pos": [685, 50],
+      "size": [210, 100],
+      "sources": [
+        {
+          "path": "lib/auth.ts",
+          "line": 26,
+          "end_line": 48,
+          "label": "Signed token verification"
+        },
+        {
+          "path": "lib/auth.ts",
+          "line": 69,
+          "end_line": 96,
+          "label": "Cookie lifecycle"
+        },
+        {
+          "path": "app/api/auth/login/route.ts",
+          "line": 19,
+          "end_line": 32,
+          "label": "Shared-password login"
+        }
+      ]
+    },
+    {
+      "id": "memory-store",
+      "type": "database",
+      "label": "In-memory Store",
+      "sublabel": "globalThis · process-local",
+      "pos": [1010, 290],
+      "size": [200, 100],
+      "sources": [
+        {
+          "path": "lib/store.ts",
+          "line": 75,
+          "end_line": 98,
+          "label": "Process memory state"
+        },
+        {
+          "path": "lib/data.ts",
+          "line": 113,
+          "end_line": 132,
+          "label": "Dashboard reads"
+        },
+        {
+          "path": "README.md",
+          "line": 40,
+          "end_line": 45,
+          "label": "Persistence limitation"
+        }
+      ]
+    },
+    {
+      "id": "sensor-device",
+      "type": "external",
+      "label": "Sensor Device",
+      "sublabel": "ESP32 / external service",
+      "pos": [685, 580],
+      "size": [160, 80],
+      "sources": [
+        {
+          "path": "README.md",
+          "line": 59,
+          "end_line": 59,
+          "label": "Documented sensor client"
+        }
+      ]
+    },
+    {
+      "id": "sensor-api",
+      "type": "backend",
+      "label": "Sensor Ingest",
+      "sublabel": "POST /api/sensors/readings",
+      "pos": [1010, 580],
+      "size": [210, 90],
+      "sources": [
+        {
+          "path": "app/api/sensors/readings/route.ts",
+          "line": 16,
+          "end_line": 30,
+          "label": "API-key check"
+        },
+        {
+          "path": "app/api/sensors/readings/route.ts",
+          "line": 59,
+          "end_line": 74,
+          "label": "Reading persistence"
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "browser-to-ui",
+      "from": "browser",
+      "to": "web-ui",
+      "label": "HTTPS",
+      "variant": "emphasis"
+    },
+    {
+      "id": "ui-to-api",
+      "from": "web-ui",
+      "to": "internal-api",
+      "label": "JSON /api/*",
+      "variant": "emphasis"
+    },
+    {
+      "id": "api-to-auth",
+      "from": "internal-api",
+      "to": "cookie-auth",
+      "label": "role/session gate",
+      "variant": "security"
+    },
+    {
+      "id": "api-to-memory",
+      "from": "internal-api",
+      "to": "memory-store",
+      "label": "read / write"
+    },
+    {
+      "id": "sensor-to-ingest",
+      "from": "sensor-device",
+      "to": "sensor-api",
+      "label": "API-key POST",
+      "variant": "security"
+    },
+    {
+      "id": "ingest-to-memory",
+      "from": "sensor-api",
+      "to": "memory-store",
+      "label": "append reading"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "rose",
+      "title": "Akses",
+      "items": [
+        "Dashboard GET bersifat publik",
+        "Satu ADMIN_PASSWORD membuat sesi admin",
+        "Laporan dan pengaturan memeriksa sesi/role"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Penyimpanan",
+      "items": [
+        "Data bisnis tersimpan di memori proses",
+        "Restart menghapus data; instance lain tidak berbagi state"
+      ]
+    }
+  ]
+}

@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import {
   DecisionCard,
   RecentReportsCard,
@@ -13,52 +12,9 @@ import {
 import { TriangleAlertIcon } from "@/components/Icons";
 import type { DashboardData } from "@/lib/data";
 
-type DashboardResponse = DashboardData;
-
 const SHELL = "mx-auto w-full max-w-7xl flex-1 px-4 py-6";
 
-export default function DashboardClient() {
-  const [data, setData] = useState<DashboardResponse | null>(null);
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    let active = true;
-    fetch("/api/dashboard", { cache: "no-store" })
-      .then(async (response) => {
-        const result = (await response.json()) as DashboardResponse & { error?: string };
-        if (!response.ok) throw new Error(result.error ?? "Data dashboard gagal dimuat.");
-        return result;
-      })
-      .then((result) => {
-        if (active && result) setData(result);
-      })
-      .catch((cause: unknown) => {
-        if (active) {
-          setError(cause instanceof Error ? cause.message : "Data dashboard gagal dimuat.");
-        }
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  if (error) {
-    return (
-      <main className={SHELL}>
-        <p className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800" role="alert">
-          {error}
-        </p>
-      </main>
-    );
-  }
-  if (!data) {
-    return (
-      <main className={SHELL}>
-        <p className="text-sm text-zinc-500">Memuat data pemantauan…</p>
-      </main>
-    );
-  }
-
+export default function DashboardClient({ data }: { data: DashboardData }) {
   return (
     <main className={SHELL} data-ui="app">
       <div className="space-y-5">
@@ -69,9 +25,6 @@ export default function DashboardClient() {
               Sistem peringatan dini gangguan mutu BBM — Surabaya &amp; Sidoarjo
             </p>
           </div>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-medium text-emerald-700">
-            Sumber: REST API
-          </span>
         </div>
 
         {!data.hasReports && (

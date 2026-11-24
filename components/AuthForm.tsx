@@ -1,54 +1,23 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
-
-type LoginResponse = {
-  user?: { role: "admin" | "petugas" | "pelanggan" };
-  error?: string;
-};
+import { useActionState } from "react";
+import { login } from "@/app/actions/auth";
 
 export default function AuthForm() {
-  const router = useRouter();
-  const [error, setError] = useState("");
-  const [pending, setPending] = useState(false);
-
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setError("");
-    setPending(true);
-    const formData = new FormData(event.currentTarget);
-    try {
-      const response = await fetch("/api/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          password: formData.get("password"),
-        }),
-      });
-      const result = (await response.json()) as LoginResponse;
-      if (!response.ok || !result.user) {
-        setError(result.error ?? "Login gagal. Periksa kembali data Anda.");
-        return;
-      }
-      router.replace(result.user.role === "admin" ? "/admin" : "/stats");
-      router.refresh();
-    } catch {
-      setError("Server tidak dapat dijangkau. Coba lagi sebentar.");
-    } finally {
-      setPending(false);
-    }
-  }
+  const [state, action, pending] = useActionState(login, null);
 
   return (
-    <main className="auth-page" data-ui="app">
-      <section className="auth-panel auth-panel-login" aria-labelledby="login-title">
-        <div className="auth-content">
-          <p className="auth-brand">IKMS</p>
-          <h1 id="login-title">Masuk ke dashboard</h1>
-          <p className="auth-description">Masukkan kata sandi akses untuk melanjutkan.</p>
-          <form onSubmit={submit} className="auth-form">
-            <label htmlFor="login-password">Kata sandi</label>
+    <main className="grid min-h-svh w-full flex-1 bg-white">
+      <section className="flex min-h-svh w-full items-center justify-center bg-[#080808] px-6 py-9 text-white sm:px-[8vw] sm:py-12" aria-labelledby="login-title">
+        <div className="w-full max-w-[420px]">
+          <p className="mb-5 inline-flex items-center gap-2 text-[13px] font-medium text-[#c4c4c4]">
+            <span className="h-2 w-2 rounded-full bg-white" aria-hidden="true" />
+            IKMS
+          </p>
+          <h1 id="login-title" className="m-0 text-[27px] font-semibold leading-[1.2] tracking-[-0.04em]">Masuk ke dashboard</h1>
+          <p className="mt-1.5 text-sm text-[#c4c4c4]">Masukkan kata sandi akses untuk melanjutkan.</p>
+          <form action={action} className="mt-[26px] grid gap-2 max-[720px]:mt-[22px]">
+            <label htmlFor="login-password" className="mt-2 text-sm font-medium text-[#f5f5f5]">Kata sandi</label>
             <input
               id="login-password"
               name="password"
@@ -56,14 +25,15 @@ export default function AuthForm() {
               autoComplete="current-password"
               maxLength={128}
               required
+              className="min-h-11 w-full rounded-md border border-[#494949] bg-[#171717] px-[11px] py-[9px] text-sm text-white focus-visible:border-white focus-visible:outline-offset-1"
             />
-            {error && (
-              <p className="auth-feedback auth-feedback-error" role="alert">
-                {error}
+            {state?.error && (
+              <p className="mt-5 rounded-md bg-negative-bg px-3 py-[11px] text-[13px] text-negative-ink" role="alert">
+                {state.error}
               </p>
             )}
-            <button type="submit" disabled={pending}>
-              {pending ? "Memeriksa…" : "Login"}
+            <button className="mt-[18px] min-h-12 cursor-pointer rounded-md border-0 bg-white text-sm font-semibold text-[#111] transition-colors hover:bg-[#e6e6e6] disabled:cursor-not-allowed disabled:opacity-50" type="submit" disabled={pending}>
+              {pending ? "Memeriksa..." : "Login"}
             </button>
           </form>
         </div>
