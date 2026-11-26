@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { getSessionRole } from "@/lib/auth";
 import { BLENDS, type Blend, type Thresholds } from "@/lib/monitoring";
+import { seedStoreFromSimulation } from "@/lib/simulasi-backend";
 import { store } from "@/lib/store";
 
 type SettingsState = { status: "success" | "error"; message: string } | null;
@@ -41,6 +42,7 @@ export async function saveSettings(
     return { status: "error", message: "Nilai pengaturan tidak valid." };
   }
 
+  seedStoreFromSimulation(store);
   const parsedBaselines: { tubeId: string; e: [number, number, number] }[] = [];
   for (const tube of store.tubes.filter((item) => item.isActive)) {
     const raw = [1, 2, 3].map((n) => formData.get(`baseline-${tube.id}-e${n}`));

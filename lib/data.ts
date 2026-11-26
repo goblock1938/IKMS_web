@@ -1,5 +1,6 @@
 import "server-only";
 import type { Session } from "@/lib/auth";
+import { seedStoreFromSimulation } from "@/lib/simulasi-backend";
 import { store } from "@/lib/store";
 import {
   buildCusum,
@@ -70,10 +71,12 @@ const dateOffset = (date: string, days: number) => {
 };
 
 export function getAlarmSettings() {
+  seedStoreFromSimulation(store);
   return store.settings ? { ...store.settings, saved: true } : { ...DEFAULT_SETTINGS };
 }
 
 export function getTubes() {
+  seedStoreFromSimulation(store);
   return store.tubes
     .filter((tube) => tube.isActive)
     .sort((a, b) => a.tubeCode.localeCompare(b.tubeCode))
@@ -81,6 +84,7 @@ export function getTubes() {
 }
 
 export function getSettingsData() {
+  seedStoreFromSimulation(store);
   const baselines: Record<string, [number, number, number]> = {};
   for (const baseline of store.baselines) {
     if (baseline.validTo === null) {

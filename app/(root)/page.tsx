@@ -7,18 +7,15 @@ import {
   SensorPreview,
 } from "@/components/HomePreview";
 import SiteMotion from "@/components/SiteMotion";
-import { DAILY_COUNTS, DISTRICTS, SENSORS } from "@/lib/mock";
+import { BLENDS, SERI, hitungHari } from "@/lib/siaga-data";
 
 const SECTION =
   "mx-auto w-[calc(100%-64px)] max-w-[1280px] max-[1000px]:w-[calc(100%-40px)] max-[720px]:w-[calc(100%-36px)]";
 
 export default function Home() {
-  const reportsToday = DAILY_COUNTS.at(-1) ?? 0;
-  const workshopsLast7Days = DISTRICTS.reduce(
-    (sum, district) => sum + district.bengkel7,
-    0,
-  );
-  const activeSensors = SENSORS.filter((sensor) => sensor.aktif).length;
+  const reportsToday = hitungHari(3);
+  const workshopsReporting = SERI.bengkel.length;
+  const activeSensors = BLENDS.length;
 
   return (
     <main className="w-full overflow-hidden bg-background">
@@ -36,8 +33,8 @@ export default function Home() {
             BBM lebih awal
           </h1>
           <p className="mt-[30px] max-w-[510px] text-[clamp(17px,1.55vw,20px)] leading-[1.55] text-[#343a40] max-[720px]:mt-5 max-[720px]:text-[17px]">
-            Gabungkan laporan bengkel dan pembacaan sensor untuk menandai risiko
-            BBM di Surabaya–Sidoarjo.
+            Memadukan sensor kapasitif untuk sampel tangki dan laporan mekanik
+            bengkel dalam skenario peringatan dini SIAGA BBM penelitian IKMS 2026.
           </p>
           <div className="mt-8 flex items-center gap-6 max-[720px]:mt-[22px] max-[720px]:flex-wrap max-[720px]:gap-x-5 max-[720px]:gap-y-2.5">
             <Link
@@ -112,14 +109,15 @@ export default function Home() {
             id="district-title"
             className="m-0 text-[clamp(34px,4vw,52px)] font-semibold leading-[1.05] tracking-[-0.055em] max-[720px]:text-[clamp(34px,9vw,44px)]"
           >
-            Keluhan punya alamat
+            Jaringan bengkel simulasi
           </h2>
           <p className="mt-[22px] text-[17px] leading-[1.55] text-[#343a40] max-[720px]:mt-3.5 max-[720px]:text-base">
-            Bandingkan laporan dari kecamatan di Surabaya dan Sidoarjo. Pilih
-            wilayah untuk melihat sebaran contoh tujuh hari terakhir.
+            Bandingkan kasus bergejala dari empat bengkel simulasi S1–S4 yang
+            polanya mengikuti wawancara mekanik B1–B4.
           </p>
           <p className="mt-[22px] text-[13px] text-muted max-[720px]:mt-3.5">
-            Angka pada halaman ini adalah data simulasi, bukan laporan lapangan.
+            Peta sebaran per kecamatan dikosongkan sampai ada laporan asli,
+            karena data lokasi kasus belum ada.
           </p>
         </div>
         <div data-reveal>
@@ -209,7 +207,7 @@ export default function Home() {
               {reportsToday}
             </strong>
             <span className="max-w-40 text-xs leading-[1.4] text-[#343a40] max-[720px]:ml-auto max-[720px]:max-w-[190px] max-[720px]:text-right max-[720px]:text-[13px]">
-              Kendaraan bergejala pada 03 Nov 2026
+              Kendaraan bergejala pada hari ke-3 skenario
             </span>
           </article>
           <article
@@ -217,10 +215,10 @@ export default function Home() {
             data-reveal
           >
             <strong className="tabular-nums text-[clamp(29px,3vw,42px)] font-medium tracking-[-0.045em] max-[720px]:min-w-[84px] max-[720px]:text-[34px]">
-              {workshopsLast7Days}
+              {workshopsReporting}
             </strong>
             <span className="max-w-40 text-xs leading-[1.4] text-[#e0e5eb] max-[720px]:ml-auto max-[720px]:max-w-[190px] max-[720px]:text-right max-[720px]:text-[13px]">
-              Bengkel melapor dalam tujuh hari
+              Bengkel simulasi (S1–S4) melapor
             </span>
           </article>
           <article
@@ -228,10 +226,10 @@ export default function Home() {
             data-reveal
           >
             <strong className="tabular-nums text-[clamp(29px,3vw,42px)] font-medium tracking-[-0.045em] max-[720px]:min-w-[84px] max-[720px]:text-[34px]">
-              {activeSensors}/{SENSORS.length}
+              {activeSensors}/{BLENDS.length}
             </strong>
             <span className="max-w-40 text-xs leading-[1.4] text-[#343a40] max-[720px]:ml-auto max-[720px]:max-w-[190px] max-[720px]:text-right max-[720px]:text-[13px]">
-              Tabung sensor aktif pada contoh ini
+              Tabung sensor uji (E0–E20) aktif
             </span>
           </article>
         </div>

@@ -14,6 +14,12 @@ export default function Sidebar() {
           Dashboard
         </Link>
         <Link
+          href="/settings"
+          className="rounded-lg bg-slate-800 px-4 py-2 text-sm font-medium"
+        >
+          Pengaturan
+        </Link>
+        <Link
           href="/"
           className="rounded-lg px-4 py-2 text-sm font-medium text-slate-300 transition-colors hover:bg-slate-800 hover:text-white"
         >

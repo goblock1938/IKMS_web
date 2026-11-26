@@ -14,8 +14,6 @@ import {
   GOOGLE_FORM_URL,
   formatShortIdDate,
   kelistrikanSummary,
-  loadTrialReports,
-  saveTrialReports,
   type TrialReport,
 } from "@/lib/siaga-data";
 
@@ -156,6 +154,7 @@ export default function ReportForm({ today }: { today: string }) {
   const [tindakan, setTindakan] = useState<string[]>([]);
   const [catatan, setCatatan] = useState("");
   const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
   const [doneSummary, setDoneSummary] = useState<{
     kode: string;
     tgl: string;
@@ -170,7 +169,7 @@ export default function ReportForm({ today }: { today: string }) {
     setter(list.includes(value) ? list.filter((x) => x !== value) : [...list, value]);
   }
 
-  function handleSubmit(event: React.FormEvent) {
+  async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
     let msg = "";
     if (!kode) msg = "Pilih atau tulis kode bengkel.";
@@ -202,8 +201,24 @@ export default function ReportForm({ today }: { today: string }) {
       catatan: catatan.trim(),
     };
 
-    const existing = loadTrialReports();
-    saveTrialReports([...existing, report]);
+    setSubmitting(true);
+    try {
+      const response = await fetch("/api/daily-check", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(report),
+      });
+      const result = (await response.json().catch(() => ({}))) as { error?: string };
+      if (!response.ok) {
+        setError(result.error ?? "Gagal mengirim laporan ke server.");
+        return;
+      }
+    } catch {
+      setError("Tidak dapat terhubung ke server. Periksa koneksi lalu coba lagi.");
+      return;
+    } finally {
+      setSubmitting(false);
+    }
 
     const ks = kelistrikanSummary(report);
     const cat =
@@ -213,6 +228,7 @@ export default function ReportForm({ today }: { today: string }) {
           ? `${gejala} kendaraan dihitung sebagai kasus gejala BBM karena semua butir kelistrikan bagus.`
           : "Ada butir kelistrikan yang bermasalah atau tidak dicek. Pastikan kendaraan tersebut tidak ikut dihitung sebagai kasus BBM.";
 
+    window.dispatchEvent(new Event("siaga-reports-updated"));
     setDoneSummary({ kode, tgl, periksa, gejala, note: cat });
     setKodeSelect("");
     setKodeLain("");
@@ -241,8 +257,8 @@ export default function ReportForm({ today }: { today: string }) {
         <InfoIcon className="mt-0.5 h-4 w-4 shrink-0 text-blue-700" />
         <div className="space-y-1">
           <p>
-            <b>Mode uji coba.</b> Laporan di halaman ini hanya tersimpan di perangkat ini untuk
-            peragaan dan tidak dikirim ke mana pun.
+            <b>Terhubung ke API.</b> Laporan harian yang dikirim dari formulir ini disimpan ke
+            backend dan langsung tampil di Dashboard Admin serta ringkasan Statistik.
           </p>
           <p>
             Laporan asli dari bengkel diisi lewat Google Form tim:{" "}
@@ -274,15 +290,18 @@ export default function ReportForm({ today }: { today: string }) {
         >
           <p className="flex items-center gap-2 font-bold text-emerald-800">
             <CircleCheckIcon className="h-5 w-5" />
-            Laporan uji coba tersimpan di perangkat ini.
+            Laporan harian tersimpan ke backend API.
           </p>
           <p className="mt-1.5 text-xs leading-relaxed">
             {doneSummary.kode} · {formatShortIdDate(doneSummary.tgl)} · {doneSummary.periksa}{" "}
             diperiksa · {doneSummary.gejala} bergejala BBM. {doneSummary.note}
           </p>
-          <p className="mt-2">
+          <p className="mt-2 flex flex-wrap gap-4">
             <Link href="/stats" className="text-xs font-bold text-emerald-800 underline">
               Lihat di Dasbor
+            </Link>
+            <Link href="/admin" className="text-xs font-bold text-emerald-800 underline">
+              Buka Dashboard Admin
             </Link>
           </p>
         </div>
@@ -527,10 +546,10 @@ export default function ReportForm({ today }: { today: string }) {
           )}
           <button
             type="submit"
-            disabled={!kode}
+            disabled={!kode || submitting}
             className="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-md bg-zinc-900 text-sm font-bold text-white transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            Simpan laporan uji coba
+            {submitting ? "Mengirim laporan…" : "Kirim laporan harian"}
           </button>
           {!kode && (
             <p className="text-center text-xs text-zinc-400">Pilih kode bengkel dulu</p>

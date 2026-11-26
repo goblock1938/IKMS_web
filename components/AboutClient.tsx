@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Card, cx } from "@/components/Dashboard";
 import { BookOpenIcon, FlaskIcon, InfoIcon, TrendingUpIcon } from "@/components/Icons";
 import TubeGraphic from "@/components/TubeGraphic";
@@ -10,6 +10,7 @@ import {
   BLENDS,
   CUSUM_NET,
   DERAU,
+  type DerauRow,
   LINI_MASA,
   MODEL,
   PROTOTIPE,
@@ -27,6 +28,7 @@ import {
   pctId,
   sgnId,
   type Blend,
+  type SimulationFullPayload,
 } from "@/lib/siaga-data";
 import { useSimSettings } from "@/lib/use-siaga-store";
 
@@ -110,7 +112,7 @@ function LabCurveChart({ b, AL, labAir }: { b: Blend; AL: number; labAir: number
   );
 }
 
-function DerauChart() {
+function DerauChart({ derauList }: { derauList: readonly DerauRow[] }) {
   const W = 440;
   const L = 40;
   const R = 14;
@@ -118,7 +120,7 @@ function DerauChart() {
   const Hp = 170;
   const B = 34;
   const H = T + Hp + B;
-  const D = DERAU.slice().sort((a, b) => a.sigma - b.sigma);
+  const D = derauList.slice().sort((a, b) => a.sigma - b.sigma);
   const lx = (v: number) => Math.log10(v);
   const xa = lx(0.09);
   const xb = lx(5.6);
@@ -179,7 +181,7 @@ function DerauChart() {
   );
 }
 
-function NetCusumChart() {
+function NetCusumChart({ cusumList }: { cusumList: readonly (typeof CUSUM_NET)[number][] }) {
   const W = 420;
   const L = 36;
   const R = 10;
@@ -189,7 +191,7 @@ function NetCusumChart() {
   const H = T + Hp + B;
   const x0 = L;
   const x1 = W - R;
-  const n = CUSUM_NET.length;
+  const n = cusumList.length;
   const gw = (x1 - x0) / n;
   const bw = Math.min(46, gw * 0.34);
   const Y = (v: number) => T + Hp - (v / 100) * Hp;
@@ -210,7 +212,7 @@ function NetCusumChart() {
           </text>
         </g>
       ))}
-      {CUSUM_NET.map((c, i) => {
+      {cusumList.map((c, i) => {
         const cxm = x0 + gw * i + gw / 2;
         const a = c.berat.p_sebelum_posko * 100;
         const b = c.ringan.p_sebelum_posko * 100;
@@ -274,18 +276,56 @@ export default function AboutClient() {
   const simSettings = useSimSettings();
   const [labBbm, setLabBbm] = useState<Blend>("E10");
   const [labAir, setLabAir] = useState(0.5);
+  const [sim, setSim] = useState<Pick<
+    SimulationFullPayload,
+    "prototipe" | "teori" | "sinyal" | "derau" | "tol_geser" | "wadah" | "biaya" | "cusum" | "lini"
+  >>({
+    prototipe: PROTOTIPE,
+    teori: TEORI,
+    sinyal: SINYAL,
+    derau: DERAU,
+    tol_geser: TOL_GESER,
+    wadah: WADAH,
+    biaya: BIAYA,
+    cusum: CUSUM_NET,
+    lini: LINI_MASA,
+  });
 
-  const dr = useMemo(() => derauRow(simSettings.sigma), [simSettings.sigma]);
+  useEffect(() => {
+    let active = true;
+    fetch("/api/simulation", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: Partial<SimulationFullPayload> | null) => {
+        if (!active || !data) return;
+        setSim((prev) => ({
+          prototipe: data.prototipe ?? prev.prototipe,
+          teori: data.teori ?? prev.teori,
+          sinyal: data.sinyal ?? prev.sinyal,
+          derau: data.derau ?? prev.derau,
+          tol_geser: data.tol_geser ?? prev.tol_geser,
+          wadah: data.wadah ?? prev.wadah,
+          biaya: data.biaya ?? prev.biaya,
+          cusum: data.cusum ?? prev.cusum,
+          lini: data.lini ?? prev.lini,
+        }));
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const dr = useMemo(() => derauRow(simSettings.sigma, sim.derau), [simSettings.sigma, sim.derau]);
   const labReading = useMemo(() => bacaSensor(labBbm, labAir, 0, 1), [labBbm, labAir]);
 
-  const d5 = derauRow(5);
-  const d2 = derauRow(2);
-  const d1 = derauRow(1);
-  const d05 = derauRow(0.5);
-  const tk = DERAU.map((d) => d.tak10);
-  const c10 = CUSUM_NET.find((c) => c.n === 10)!;
-  const dm20 = WADAH.demo.find((x) => Math.abs(x.air_ml - 20) < 1e-9)!;
-  const dm30 = WADAH.demo.find((x) => Math.abs(x.air_ml - 30) < 1e-9)!;
+  const d5 = derauRow(5, sim.derau);
+  const d2 = derauRow(2, sim.derau);
+  const d1 = derauRow(1, sim.derau);
+  const d05 = derauRow(0.5, sim.derau);
+  const tk = sim.derau.map((d) => d.tak10);
+  const c10 = sim.cusum.find((c) => c.n === 10) ?? sim.cusum[0];
+  const dm20 = sim.wadah.demo.find((x) => Math.abs(x.air_ml - 20) < 1e-9) ?? sim.wadah.demo[0];
+  const dm30 = sim.wadah.demo.find((x) => Math.abs(x.air_ml - 30) < 1e-9) ?? sim.wadah.demo[1];
   const rp = (v: number) => `Rp${fmtId(v, 0)}`;
 
   const tolDesc =
@@ -293,7 +333,7 @@ export default function AboutClient() {
       ? "air langsung menjadi air bebas"
       : `air awal dari etanol ${fmtId(MODEL.W0[labBbm], 1)}%, toleransi ${fmtId(MODEL.TOL[labBbm], 2)}%, memisah setelah ditambah ${fmtId(langkahPisah(labBbm) * MODEL.LANGKAH, 1)}%`;
   const labLapis = labReading.seln > dr.a_l;
-  const R = PROTOTIPE.ringkas;
+  const R = sim.prototipe.ringkas;
 
   return (
     <main className={SHELL} data-ui="app">
@@ -363,7 +403,7 @@ export default function AboutClient() {
                   </span>
                 </>
               }
-              description={`${PROTOTIPE.tanggal} · suhu terbaca ${fmtId(PROTOTIPE.suhu, 2)} °C`}
+              description={`${sim.prototipe.tanggal} · suhu terbaca ${fmtId(sim.prototipe.suhu, 2)} °C`}
             >
               <div className="grid gap-3 md:grid-cols-3">
                 <div className="rounded-xl border border-zinc-200 p-4">
@@ -422,7 +462,7 @@ export default function AboutClient() {
                     </tr>
                   </thead>
                   <tbody>
-                    {PROTOTIPE.uji.map((u) => (
+                    {sim.prototipe.uji.map((u) => (
                       <tr key={u.waktu} className="border-b border-zinc-100 last:border-0">
                         <td className={cx(TD, "font-medium tabular-nums")}>{u.waktu}</td>
                         {u.f.map((fVal, i) => (
@@ -472,9 +512,9 @@ export default function AboutClient() {
               </div>
 
               <p className="mt-3 text-xs leading-relaxed text-zinc-500">
-                Menurut bukti pembelian tim, biaya komponen elektronik {rp(BIAYA.elektronik)} dan
-                peralatan uji {rp(BIAYA.uji)}, sehingga totalnya{" "}
-                {rp(BIAYA.elektronik + BIAYA.uji)}. Komponen tanpa nota, seperti resistor, kabel,
+                Menurut bukti pembelian tim, biaya komponen elektronik {rp(sim.biaya.elektronik)} dan
+                peralatan uji {rp(sim.biaya.uji)}, sehingga totalnya{" "}
+                {rp(sim.biaya.elektronik + sim.biaya.uji)}. Komponen tanpa nota, seperti resistor, kabel,
                 pita tembaga, terminal, saklar, dan komponen catu daya, belum dihitung.
               </p>
             </Card>
@@ -624,7 +664,7 @@ export default function AboutClient() {
                     </tr>
                   </thead>
                   <tbody>
-                    {SINYAL.map((s) => (
+                    {sim.sinyal.map((s) => (
                       <tr key={s.bbm} className="border-b border-zinc-100 last:border-0">
                         <td className={cx(TD, "font-bold")}>{s.bbm}</td>
                         <td className={TDR}>{fmtId(s.dasar.w_tambah, 1)}</td>
@@ -672,7 +712,7 @@ export default function AboutClient() {
                     </tr>
                   </thead>
                   <tbody>
-                    {WADAH.rows.map((r) => (
+                    {sim.wadah.rows.map((r) => (
                       <tr key={r.bbm} className="border-b border-zinc-100 last:border-0">
                         <td className={cx(TD, "font-bold")}>{r.bbm}</td>
                         <td className={TDR}>{fmtId(r.h_tab, 1)}</td>
@@ -689,13 +729,13 @@ export default function AboutClient() {
                 </table>
               </div>
               <p className="mt-3 text-xs leading-relaxed text-zinc-500">
-                Luas dasar dalam Erlenmeyer sekitar {fmtId(WADAH.luas_erl, 0)} mm², atau{" "}
-                {fmtId(WADAH.luas_erl / WADAH.luas_tabung, 1)} kali luas dasar tabung, sehingga
+                Luas dasar dalam Erlenmeyer sekitar {fmtId(sim.wadah.luas_erl, 0)} mm², atau{" "}
+                {fmtId(sim.wadah.luas_erl / sim.wadah.luas_tabung, 1)} kali luas dasar tabung, sehingga
                 lapisan dengan volume yang sama menjadi jauh lebih tipis dan hampir tidak mencapai
                 E1. Erlenmeyer tetap dapat memperlihatkan air bebas: penambahan 20 dan 30 mL air
                 pada E0 menurunkan frekuensi E1 sebesar {fmtId(-dm20.dE1, 1)} dan{" "}
                 {fmtId(-dm30.dE1, 1)}%. Pada 100 mL sampel, permukaan cairan berada sekitar{" "}
-                {fmtId(WADAH.tinggi_100ml, 0)} mm dari dasar luar, jadi E3 perlu dipasang di bawah
+                {fmtId(sim.wadah.tinggi_100ml, 0)} mm dari dasar luar, jadi E3 perlu dipasang di bawah
                 ketinggian ini. Ukuran Erlenmeyer mengikuti katalog DURAN 125 mL dan letak
                 elektrodanya diperkirakan, sehingga titrasi kuantitatif disarankan memakai wadah
                 sempit berdiameter dalam sekitar 27 mm.
@@ -715,7 +755,7 @@ export default function AboutClient() {
             >
               <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] lg:items-start">
                 <div>
-                  <DerauChart />
+                  <DerauChart derauList={sim.derau} />
                   <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-zinc-500">
                     <li className="flex items-center gap-1.5">
                       <span className="h-0.5 w-4 bg-zinc-900" /> Akurasi seimbang E5-E20
@@ -744,7 +784,7 @@ export default function AboutClient() {
                       </tr>
                     </thead>
                     <tbody>
-                      {DERAU.map((d) => {
+                      {sim.derau.map((d) => {
                         const active = Math.abs(d.sigma - simSettings.sigma) < 1e-9;
                         return (
                           <tr
@@ -778,10 +818,10 @@ export default function AboutClient() {
                 tingkat derau, {pctId(Math.min(...tk))}–{pctId(Math.max(...tk))}% unit E10 sudah
                 berlapis sebelum titrasi karena air awal dari etanol 96% hampir menyamai
                 toleransinya; unit seperti ini tidak ikut dihitung. Pada derau 0,5%, toleransi 30%
-                lebih tinggi memberi akurasi {pctId(TOL_GESER.tinggi)}%. Toleransi 30% lebih rendah
-                memberi {pctId(TOL_GESER.rendah)}%, tetapi hanya dari{" "}
-                {fmtId(TOL_GESER.n_belum_rendah, 0)} pembacaan belum berlapis karena{" "}
-                {pctId(TOL_GESER.tak10_rendah)}% unit E10 dan {pctId(TOL_GESER.tak20_rendah)}% unit
+                lebih tinggi memberi akurasi {pctId(sim.tol_geser.tinggi)}%. Toleransi 30% lebih rendah
+                memberi {pctId(sim.tol_geser.rendah)}%, tetapi hanya dari{" "}
+                {fmtId(sim.tol_geser.n_belum_rendah, 0)} pembacaan belum berlapis karena{" "}
+                {pctId(sim.tol_geser.tak10_rendah)}% unit E10 dan {pctId(sim.tol_geser.tak20_rendah)}% unit
                 E20 sudah berlapis sebelum titrasi. Sampel keruh yang belum berlapis memicu status
                 lapisan bawah pada {pctId(1 - d05.keruh_ok)}% tahap pada derau 0,5%.
               </p>
@@ -807,7 +847,7 @@ export default function AboutClient() {
                     </tr>
                   </thead>
                   <tbody>
-                    {TEORI.map(([label, eps, cxVal, fKhz, df]) => (
+                    {sim.teori.map(([label, eps, cxVal, fKhz, df]) => (
                       <tr key={label} className="border-b border-zinc-100 last:border-0">
                         <td className={TD}>{label}</td>
                         <td className={TDR}>{fmtId(eps, eps >= 10 ? 1 : 2)}</td>
@@ -880,7 +920,7 @@ export default function AboutClient() {
 
             <Card title="Lini masa" description="Setiap peristiwa disertai sumbernya">
               <ol className="ml-2 space-y-5 border-l-2 border-zinc-200 pl-5">
-                {LINI_MASA.map((item, idx) => {
+                {sim.lini.map((item, idx) => {
                   const key = idx === 0 || idx === 2;
                   return (
                     <li key={item.tanggal} className="relative">
@@ -931,7 +971,7 @@ export default function AboutClient() {
             >
               <div className="grid gap-5 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.6fr)] lg:items-start">
                 <div>
-                  <NetCusumChart />
+                  <NetCusumChart cusumList={sim.cusum} />
                   <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-zinc-500">
                     <li className="flex items-center gap-1.5">
                       <span className="h-2.5 w-2.5 rounded-sm bg-zinc-600" /> Lonjakan berat (puncak
@@ -957,7 +997,7 @@ export default function AboutClient() {
                       </tr>
                     </thead>
                     <tbody>
-                      {CUSUM_NET.map((c) => (
+                      {sim.cusum.map((c) => (
                         <tr key={c.n} className="border-b border-zinc-100 last:border-0">
                           <td className={cx(TDR, "font-bold")}>{c.n}</td>
                           <td className={TDR}>

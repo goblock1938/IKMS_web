@@ -1,5 +1,8 @@
 import { Suspense } from "react";
+import { connection } from "next/server";
 import DashboardClient from "@/components/DashboardClient";
+import { listDailyCheckReports, toPublicReportSummary } from "@/lib/daily-check-store";
+import { getSimulationPayload } from "@/lib/simulasi-backend";
 
 export default function StatsPage() {
   return (
@@ -10,7 +13,25 @@ export default function StatsPage() {
         </main>
       }
     >
-      <DashboardClient />
+      <StatsGate />
     </Suspense>
+  );
+}
+
+async function StatsGate() {
+  await connection();
+  const initialReports = listDailyCheckReports().map(toPublicReportSummary);
+  const sim = getSimulationPayload();
+  return (
+    <DashboardClient
+      initialReports={initialReports}
+      initialSimulation={{
+        source: sim.source,
+        model: sim.model,
+        derau: sim.derau,
+        seri: sim.seri,
+        form_url: sim.form_url,
+      }}
+    />
   );
 }

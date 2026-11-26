@@ -166,6 +166,8 @@ export const SINYAL = [
   },
 ] as const;
 
+export type DerauRow = { sigma: number; a_l: number; sens: number; spes: number; ba: readonly number[]; e5: number; tak10: number; keruh_ok: number };
+
 export const DERAU = [
   {
     sigma: 5.0,
@@ -671,10 +673,10 @@ export function kondisiSampel(b: Blend, s: number): "air bebas" | "berlapis" | "
   return s === lp - 1 && s > 0 ? "keruh" : "jernih";
 }
 
-export function derauRow(sig: number) {
-  return DERAU.reduce(
+export function derauRow(sig: number, derauList: readonly DerauRow[] = DERAU) {
+  return derauList.reduce(
     (best, d) => (Math.abs(d.sigma - sig) < Math.abs(best.sigma - sig) ? d : best),
-    DERAU[0],
+    derauList[0],
   );
 }
 
@@ -753,8 +755,11 @@ export function bacaSensor(b: Blend, air: number, sigma: number, seed: number): 
 }
 
 /* ---------------- CUSUM Scenario Calculation */
-export function calcScenarioCusum(hMul: 4 | 5 = 4) {
-  const d = SERI.dasar;
+export function calcScenarioCusum(
+  hMul: 4 | 5 = 4,
+  seriData: { readonly dasar: readonly number[]; readonly x: readonly number[] } = SERI,
+) {
+  const d = seriData.dasar;
   const n = d.length;
   const mu0 = d.reduce((a, b) => a + b, 0) / n;
   let sd = Math.sqrt(d.reduce((a, b) => a + (b - mu0) * (b - mu0), 0) / (n - 1));
@@ -762,13 +767,43 @@ export function calcScenarioCusum(hMul: 4 | 5 = 4) {
   const k = 0.5 * sd;
   const h = hMul * sd;
   let s = 0;
-  const S = SERI.x.map((v) => {
+  const S = seriData.x.map((v) => {
     s = Math.max(0, s + v - mu0 - k);
     return s;
   });
   const alarmIdx = S.findIndex((v) => v > h);
   return { mu0, sd, k, h, S, alarm: alarmIdx < 0 ? null : alarmIdx };
 }
+
+export type SimulationDashboardPayload = {
+  source: string;
+  model: typeof MODEL;
+  derau: readonly DerauRow[];
+  seri: typeof SERI & ReturnType<typeof calcScenarioCusum>;
+  form_url: string;
+};
+
+export type SimulationLabPayload = {
+  source: string;
+  model: typeof MODEL;
+  prototipe: typeof PROTOTIPE;
+  teori: typeof TEORI;
+  sinyal: typeof SINYAL;
+  derau: readonly DerauRow[];
+  tol_geser: typeof TOL_GESER;
+  wadah: typeof WADAH;
+  biaya: typeof BIAYA;
+};
+
+export type SimulationKasusPayload = {
+  source: string;
+  cusum: typeof CUSUM_NET;
+  lini: typeof LINI_MASA;
+};
+
+export type SimulationFullPayload = SimulationDashboardPayload &
+  SimulationLabPayload &
+  SimulationKasusPayload;
 
 export const hitungHari = (t: number) =>
   t < 0 ? SERI.dasar[SERI.dasar.length + t] : SERI.x[t];

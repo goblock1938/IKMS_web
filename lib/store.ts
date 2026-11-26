@@ -1,5 +1,11 @@
 import type { Thresholds } from "@/lib/monitoring";
 import type { UserRole } from "@/lib/auth";
+import type { TrialReport } from "@/lib/siaga-data";
+
+export type DailyCheckReport = TrialReport & {
+  id: string;
+  createdAt: string;
+};
 
 export type Profile = {
   id: string;
@@ -81,6 +87,8 @@ export type MemoryStore = {
   readings: SensorReading[];
   baselines: SensorBaseline[];
   settings: Thresholds | null;
+  dailyCheckReports: DailyCheckReport[];
+  seeded: boolean;
 };
 
 const globalForStore = globalThis as typeof globalThis & { ikmsStore?: MemoryStore };
@@ -95,4 +103,6 @@ export const store = (globalForStore.ikmsStore ??= {
   readings: [],
   baselines: [],
   settings: null,
+  dailyCheckReports: [],
+  seeded: false,
 });

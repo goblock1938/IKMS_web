@@ -14,23 +14,73 @@ import {
 } from "@/components/Dashboard";
 import {
   BLENDS,
+  DERAU,
+  SERI,
   bacaSensor,
   calcScenarioCusum,
   derauRow,
   saveSimSettings,
   type ScenarioStatusKey,
+  type SimulationDashboardPayload,
+  type TrialReport,
 } from "@/lib/siaga-data";
-import { useSimSettings, useTrialReports } from "@/lib/use-siaga-store";
+import { useSimSettings } from "@/lib/use-siaga-store";
 
 const SHELL = "mx-auto w-full max-w-7xl flex-1 px-4 py-6";
 
-export default function DashboardClient() {
+type PublicReportItem = Pick<
+  TrialReport,
+  "tgl" | "kode" | "kec" | "periksa" | "gejala" | "bbm" | "kel" | "botol"
+> & { id?: string; createdAt?: string };
+
+export default function DashboardClient({
+  initialReports = [],
+  initialSimulation,
+}: {
+  initialReports?: PublicReportItem[];
+  initialSimulation?: SimulationDashboardPayload;
+}) {
   const settings = useSimSettings();
-  const reports = useTrialReports();
+  const [reports, setReports] = useState<PublicReportItem[]>(initialReports);
+  const [simDerau, setSimDerau] = useState(initialSimulation?.derau ?? DERAU);
+  const [simSeri, setSimSeri] = useState(initialSimulation?.seri ?? SERI);
   const [day, setDay] = useState(3);
   const [air, setAir] = useState(0.6);
   const [seed, setSeed] = useState(1);
   const [playing, setPlaying] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    const load = async () => {
+      try {
+        const [reportsRes, simRes] = await Promise.all([
+          fetch("/api/daily-check", { cache: "no-store" }),
+          fetch("/api/simulation?section=dashboard", { cache: "no-store" }),
+        ]);
+        if (!active) return;
+        if (reportsRes.ok) {
+          const data = (await reportsRes.json()) as { reports?: PublicReportItem[] };
+          if (active && Array.isArray(data.reports)) setReports(data.reports);
+        }
+        if (simRes.ok) {
+          const simData = (await simRes.json()) as Partial<SimulationDashboardPayload>;
+          if (active && Array.isArray(simData.derau) && simData.derau.length > 0) {
+            setSimDerau(simData.derau);
+          }
+          if (active && simData.seri) setSimSeri(simData.seri);
+        }
+      } catch {}
+    };
+    void load();
+    const onUpdate = () => {
+      void load();
+    };
+    window.addEventListener("siaga-reports-updated", onUpdate);
+    return () => {
+      active = false;
+      window.removeEventListener("siaga-reports-updated", onUpdate);
+    };
+  }, []);
 
   useEffect(() => {
     if (!playing) return;
@@ -46,8 +96,8 @@ export default function DashboardClient() {
     return () => window.clearInterval(timer);
   }, [playing]);
 
-  const cusum = useMemo(() => calcScenarioCusum(settings.hMul), [settings.hMul]);
-  const dr = useMemo(() => derauRow(settings.sigma), [settings.sigma]);
+  const cusum = useMemo(() => calcScenarioCusum(settings.hMul, simSeri), [settings.hMul, simSeri]);
+  const dr = useMemo(() => derauRow(settings.sigma, simDerau), [settings.sigma, simDerau]);
   const tubes = useMemo(
     () => BLENDS.map((b) => bacaSensor(b, air, settings.sigma, seed)),
     [air, settings.sigma, seed],

@@ -1,8 +1,6 @@
 import { Suspense } from "react";
-import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import ReportFormLoader from "@/components/ReportFormLoader";
-import { getSessionRole } from "@/lib/auth";
 import { jakartaDate } from "@/lib/monitoring";
 
 export default function DailyCheckPage() {
@@ -21,8 +19,5 @@ export default function DailyCheckPage() {
 
 async function ReportGate() {
   await connection();
-  const session = await getSessionRole();
-  if (!session) redirect("/login");
-  if (session.role === "pelanggan") redirect("/stats");
   return <ReportFormLoader today={jakartaDate()} />;
 }

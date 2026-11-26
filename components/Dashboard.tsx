@@ -892,16 +892,21 @@ function DecisionRow({
   );
 }
 
-/* ---------- Laporan uji coba di perangkat ini ---------- */
+/* ---------- Laporan Daily Check ---------- */
 
-export function RecentReportsCard({ reports }: { reports: TrialReport[] }) {
+type SummaryReportRow = Pick<
+  TrialReport,
+  "tgl" | "kode" | "kec" | "periksa" | "gejala" | "bbm" | "kel" | "botol"
+> & { id?: string; createdAt?: string };
+
+export function RecentReportsCard({ reports }: { reports: SummaryReportRow[] }) {
   const th = "h-10 px-2 text-left align-middle text-[11px] font-medium whitespace-nowrap";
   const td = "p-2 align-middle whitespace-nowrap text-xs";
-  const visible = reports.slice(-12).reverse();
+  const visible = reports.slice(0, 12);
 
   return (
     <Card
-      title="Laporan uji coba di perangkat ini"
+      title="Laporan Daily Check"
       aside={
         <Link
           href="/daily-check"
@@ -914,8 +919,8 @@ export function RecentReportsCard({ reports }: { reports: TrialReport[] }) {
     >
       {visible.length === 0 ? (
         <p className="text-sm text-zinc-500">
-          Belum ada laporan uji coba di perangkat ini. Isi Form Laporan untuk mencoba alurnya.
-          Laporan uji coba tidak ikut dihitung dalam skenario simulasi di atas.
+          Belum ada laporan Daily Check yang masuk ke backend API. Isi Form Laporan untuk
+          mengirim laporan baru. Laporan bengkel tidak mengubah skenario simulasi di atas.
         </p>
       ) : (
         <>
@@ -936,7 +941,7 @@ export function RecentReportsCard({ reports }: { reports: TrialReport[] }) {
               <tbody>
                 {visible.map((r, index) => (
                   <tr
-                    key={`${r.tgl}-${r.kode}-${index}`}
+                    key={r.id ?? `${r.tgl}-${r.kode}-${index}`}
                     className="border-b border-zinc-100 transition-colors last:border-0 hover:bg-zinc-50"
                   >
                     <td className={cx(td, "tabular-nums")}>{formatShortIdDate(r.tgl)}</td>
@@ -969,8 +974,8 @@ export function RecentReportsCard({ reports }: { reports: TrialReport[] }) {
             </table>
           </div>
           <p className="mt-2 text-[11px] text-zinc-500">
-            {reports.length} laporan uji coba tersimpan di perangkat ini. Laporan uji coba tidak
-            ikut dihitung dalam skenario simulasi.
+            {reports.length} laporan Daily Check tersimpan di backend API. Laporan harian tidak ikut
+            dihitung dalam skenario simulasi.
           </p>
         </>
       )}

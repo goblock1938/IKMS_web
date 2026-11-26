@@ -1,12 +1,14 @@
 import SettingsForm from "@/components/SettingsForm";
 import SimSettingsPanel from "@/components/SimSettingsPanel";
+import { listDailyCheckReports } from "@/lib/daily-check-store";
 import { getSettingsData } from "@/lib/data";
 
 export default function SettingsLoader() {
   const data = getSettingsData();
+  const initialReportCount = listDailyCheckReports().length;
   return (
     <>
-      <SimSettingsPanel />
+      <SimSettingsPanel initialReportCount={initialReportCount} />
       <SettingsForm
         settings={data.settings}
         baselines={data.baselines}

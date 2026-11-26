@@ -1,6 +1,28 @@
 import { randomUUID, timingSafeEqual } from "node:crypto";
+import { connection } from "next/server";
 import { BLENDS } from "@/lib/monitoring";
+import { seedStoreFromSimulation } from "@/lib/simulasi-backend";
 import { store } from "@/lib/store";
+
+export async function GET() {
+  await connection();
+  seedStoreFromSimulation(store);
+  const tubes = store.tubes.map((tube) => {
+    const latest = store.readings
+      .filter((item) => item.tubeId === tube.id)
+      .sort((a, b) => b.measuredAt.localeCompare(a.measuredAt))[0] ?? null;
+    const baseline = latest
+      ? store.baselines.find(
+          (item) =>
+            item.tubeId === tube.id &&
+            item.fuelBlend === latest.fuelBlend &&
+            item.validTo === null,
+        ) ?? null
+      : null;
+    return { tube, latestReading: latest, activeBaseline: baseline };
+  });
+  return Response.json({ source: "SIAGA_BBM_simulasi", tubes });
+}
 
 type ReadingBody = {
   tubeCode?: unknown;
@@ -56,6 +78,7 @@ export async function POST(request: Request) {
     return Response.json({ error: "Waktu pembacaan tidak valid." }, { status: 400 });
   }
 
+  seedStoreFromSimulation(store);
   const tube = store.tubes.find(
     (item) => item.tubeCode === tubeCode.trim() && item.isActive,
   );

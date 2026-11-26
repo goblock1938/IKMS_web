@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   DERAU,
   calcScenarioCusum,
@@ -8,30 +8,72 @@ import {
   fmtId,
   pctId,
   saveSimSettings,
-  saveTrialReports,
   type SimSettings,
 } from "@/lib/siaga-data";
-import { useSimSettings, useTrialReports } from "@/lib/use-siaga-store";
+import { useSimSettings } from "@/lib/use-siaga-store";
 
 const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(" ");
 
-export default function SimSettingsPanel() {
+export default function SimSettingsPanel({
+  initialReportCount = 0,
+}: {
+  initialReportCount?: number;
+}) {
   const settings = useSimSettings();
-  const reports = useTrialReports();
+  const [reportCount, setReportCount] = useState(initialReportCount);
   const [confirmClear, setConfirmClear] = useState(false);
+  const [clearing, setClearing] = useState(false);
+  const [clearError, setClearError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    const load = async () => {
+      try {
+        const response = await fetch("/api/daily-check", { cache: "no-store" });
+        if (!active || !response.ok) return;
+        const data = (await response.json()) as { summary?: { totalReports?: number } };
+        if (active && typeof data.summary?.totalReports === "number") {
+          setReportCount(data.summary.totalReports);
+        }
+      } catch {}
+    };
+    void load();
+    const onUpdate = () => {
+      void load();
+    };
+    window.addEventListener("siaga-reports-updated", onUpdate);
+    return () => {
+      active = false;
+      window.removeEventListener("siaga-reports-updated", onUpdate);
+    };
+  }, []);
 
   const cusum = useMemo(() => calcScenarioCusum(settings.hMul), [settings.hMul]);
   const dr = useMemo(() => derauRow(settings.sigma), [settings.sigma]);
   const sigmaList = useMemo(() => DERAU.slice().sort((a, b) => b.sigma - a.sigma), []);
-  const reportCount = reports.length;
 
   function update(patch: Partial<SimSettings>) {
     saveSimSettings({ ...settings, ...patch });
   }
 
-  function clearReports() {
-    saveTrialReports([]);
-    setConfirmClear(false);
+  async function clearReports() {
+    setClearing(true);
+    setClearError("");
+    try {
+      const response = await fetch("/api/daily-check?all=1", { method: "DELETE" });
+      if (!response.ok) {
+        const data = (await response.json().catch(() => ({}))) as { error?: string };
+        setClearError(data.error ?? "Gagal menghapus laporan.");
+        return;
+      }
+      setReportCount(0);
+      setConfirmClear(false);
+      window.dispatchEvent(new Event("siaga-reports-updated"));
+    } catch {
+      setClearError("Tidak dapat terhubung ke server API.");
+    } finally {
+      setClearing(false);
+    }
   }
 
   return (
@@ -135,29 +177,36 @@ export default function SimSettingsPanel() {
           </p>
 
           <div className="mt-5 border-t border-border pt-4">
-            <h3 className="text-sm font-semibold">Laporan uji coba</h3>
+            <h3 className="text-sm font-semibold">Laporan Daily Check</h3>
             <p className="mt-1 text-xs text-muted">
               {reportCount > 0
-                ? `${reportCount} laporan uji coba tersimpan di perangkat ini.`
-                : "Belum ada laporan uji coba di perangkat ini."}
+                ? `${reportCount} laporan Daily Check tersimpan di backend API.`
+                : "Belum ada laporan Daily Check di backend API."}
             </p>
+            {clearError && (
+              <p role="alert" className="mt-2 text-xs font-semibold text-red-600">
+                {clearError}
+              </p>
+            )}
             <div className="mt-3 flex flex-wrap items-center gap-2">
               {confirmClear ? (
                 <>
                   <span className="text-xs text-muted">
-                    Hapus {reportCount} laporan uji coba?
+                    Hapus {reportCount} laporan Daily Check?
                   </span>
                   <button
                     type="button"
+                    disabled={clearing}
                     onClick={clearReports}
-                    className="cursor-pointer rounded-md border border-red-300 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100"
+                    className="cursor-pointer rounded-md border border-red-300 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100 disabled:opacity-50"
                   >
-                    Ya, hapus
+                    {clearing ? "Menghapus…" : "Ya, hapus"}
                   </button>
                   <button
                     type="button"
+                    disabled={clearing}
                     onClick={() => setConfirmClear(false)}
-                    className="cursor-pointer rounded-md border border-control bg-white px-3 py-1.5 text-xs font-semibold hover:bg-zinc-50"
+                    className="cursor-pointer rounded-md border border-control bg-white px-3 py-1.5 text-xs font-semibold hover:bg-zinc-50 disabled:opacity-50"
                   >
                     Batal
                   </button>
@@ -169,7 +218,7 @@ export default function SimSettingsPanel() {
                   onClick={() => setConfirmClear(true)}
                   className="cursor-pointer rounded-md border border-control bg-white px-3 py-2 text-xs font-semibold text-text transition hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  Hapus semua laporan uji coba
+                  Hapus semua laporan Daily Check
                 </button>
               )}
             </div>
