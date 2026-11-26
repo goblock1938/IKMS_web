@@ -96,3 +96,7 @@ export const TriangleAlertIcon = make([
   "M12 9v4",
   "M12 17h.01",
 ]);
+export const BookOpenIcon = make([
+  "M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z",
+  "M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z",
+]);
