@@ -21,7 +21,7 @@ export default function Navbar() {
             <span className="absolute left-[-2px] top-[18px] h-0.5 w-6 bg-accent max-[720px]:top-4 max-[720px]:w-[21px]" />
             <span className="absolute left-[-2px] top-[26px] h-0.5 w-6 bg-accent max-[720px]:top-[23px] max-[720px]:w-[21px]" />
           </span>
-          <span>IKMS</span>
+          <span>Siaga BBM</span>
         </Link>
         <div className="flex items-center gap-6 max-[1000px]:gap-4 max-[720px]:max-w-[calc(100vw-106px)] max-[720px]:gap-[15px] max-[720px]:overflow-x-auto max-[400px]:max-w-[calc(100vw-91px)] max-[400px]:gap-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <Link

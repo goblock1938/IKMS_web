@@ -15,7 +15,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "IKMS · Admin",
+  title: "Siaga BBM · Admin",
   description: "Pengelolaan sistem pemantauan mutu BBM",
 };
 

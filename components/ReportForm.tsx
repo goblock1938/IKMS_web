@@ -245,7 +245,7 @@ export default function ReportForm({ today }: { today: string }) {
   }
 
   return (
-    <main className="mx-auto w-full max-w-xl flex-1 space-y-5 px-4 py-6" data-ui="app">
+    <main className="mx-auto w-full max-w-6xl flex-1 space-y-5 px-4 py-6" data-ui="app">
       <div>
         <h1 className="flex items-center gap-2 text-xl font-black tracking-tight sm:text-2xl">
           <ClipboardListIcon className="h-6 w-6" /> Laporan Harian Bengkel
@@ -308,7 +308,7 @@ export default function ReportForm({ today }: { today: string }) {
       )}
 
       <form
-        className="space-y-7 rounded-xl border border-zinc-200 bg-white p-5 shadow-sm"
+        className="rounded-xl border border-zinc-200 bg-white p-5 shadow-sm *:mb-7 *:break-inside-avoid *:last:mb-0 lg:columns-2 lg:gap-10"
         onSubmit={handleSubmit}
         noValidate
       >

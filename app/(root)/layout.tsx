@@ -15,7 +15,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "IKMS",
+  title: "Siaga BBM",
   description: "Pemantauan dini BBM bermasalah Surabaya–Sidoarjo",
 };
 

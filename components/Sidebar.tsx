@@ -4,7 +4,7 @@ export default function Sidebar() {
   return (
     <aside className="w-full shrink-0 bg-slate-900 px-5 py-6 text-white md:w-64">
       <Link href="/admin" className="mb-8 block text-xl font-bold">
-        IKMS Admin
+        Siaga BBM Admin
       </Link>
       <nav aria-label="Navigasi admin" className="flex gap-2 md:flex-col">
         <Link
