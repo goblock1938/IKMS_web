@@ -26,7 +26,7 @@ async function AdminDashboard() {
   if (!session) redirect("/login");
   if (session.role !== "admin") redirect("/stats");
 
-  const reports = listDailyCheckReports();
+  const reports = await listDailyCheckReports();
   const sim = getSimulationPayload();
   return (
     <AdminDashboardClient

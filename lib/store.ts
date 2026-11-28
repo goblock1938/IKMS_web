@@ -87,7 +87,6 @@ export type MemoryStore = {
   readings: SensorReading[];
   baselines: SensorBaseline[];
   settings: Thresholds | null;
-  dailyCheckReports: DailyCheckReport[];
   seeded: boolean;
 };
 
@@ -103,6 +102,5 @@ export const store = (globalForStore.ikmsStore ??= {
   readings: [],
   baselines: [],
   settings: null,
-  dailyCheckReports: [],
   seeded: false,
 });

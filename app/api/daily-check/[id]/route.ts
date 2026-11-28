@@ -13,7 +13,7 @@ export async function DELETE(
   }
 
   const { id } = await context.params;
-  if (!id || !deleteDailyCheckReport(id)) {
+  if (!id || !(await deleteDailyCheckReport(id))) {
     return Response.json({ error: "Laporan tidak ditemukan." }, { status: 404 });
   }
 

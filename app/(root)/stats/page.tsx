@@ -20,7 +20,7 @@ export default function StatsPage() {
 
 async function StatsGate() {
   await connection();
-  const initialReports = listDailyCheckReports().map(toPublicReportSummary);
+  const initialReports = (await listDailyCheckReports()).map(toPublicReportSummary);
   const sim = getSimulationPayload();
   return (
     <DashboardClient

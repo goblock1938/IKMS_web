@@ -12,7 +12,7 @@ import {
 export async function GET() {
   await connection();
   const session = await getSessionRole();
-  const reports = listDailyCheckReports();
+  const reports = await listDailyCheckReports();
   const totalChecked = reports.reduce((sum, item) => sum + item.periksa, 0);
   const totalSymptomatic = reports.reduce((sum, item) => sum + item.gejala, 0);
   const workshops = new Set(reports.map((item) => item.kode)).size;
@@ -43,7 +43,7 @@ export async function POST(request: NextRequest) {
     return Response.json({ error: parsed.error }, { status: 400 });
   }
 
-  const saved = addDailyCheckReport(parsed.data);
+  const saved = await addDailyCheckReport(parsed.data);
   revalidatePath("/admin");
   revalidatePath("/stats");
   revalidatePath("/settings");
@@ -55,7 +55,7 @@ export async function DELETE() {
   if (!session || session.role !== "admin") {
     return Response.json({ error: "Akses admin diperlukan." }, { status: 401 });
   }
-  const deleted = clearDailyCheckReports();
+  const deleted = await clearDailyCheckReports();
   revalidatePath("/admin");
   revalidatePath("/stats");
   revalidatePath("/settings");

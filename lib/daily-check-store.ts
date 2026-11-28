@@ -2,7 +2,7 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { store, type DailyCheckReport } from "@/lib/store";
+import type { DailyCheckReport } from "@/lib/store";
 
 const DATA_DIR = path.join(process.cwd(), ".data");
 const REPORTS_FILE = path.join(DATA_DIR, "daily-check-reports.json");
@@ -17,37 +17,45 @@ const KELISTRIKAN_PARTS = [
 
 const KELISTRIKAN_VALUES = new Set(["Bagus", "Bermasalah", "Tidak dicek"]);
 
-let loadedFromDisk = false;
+const REDIS_URL = process.env.UPSTASH_REDIS_REST_URL;
+const REDIS_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN;
+const REDIS_KEY = "daily-check-reports";
 
-function ensureLoaded() {
-  if (loadedFromDisk) return;
-  loadedFromDisk = true;
-  try {
-    if (!existsSync(REPORTS_FILE)) return;
-    const raw = readFileSync(REPORTS_FILE, "utf8");
-    const parsed = JSON.parse(raw);
-    if (Array.isArray(parsed)) {
-      store.dailyCheckReports = parsed;
-    }
-  } catch {
-    // Keep in-memory store if file does not exist or is unreadable.
+// Netlify functions have a read-only, per-instance filesystem, so production must use Redis; the file is for local dev.
+async function loadReports(): Promise<DailyCheckReport[]> {
+  if (REDIS_URL && REDIS_TOKEN) {
+    const res = await fetch(`${REDIS_URL}/get/${REDIS_KEY}`, {
+      headers: { Authorization: `Bearer ${REDIS_TOKEN}` },
+      cache: "no-store",
+    });
+    if (!res.ok) throw new Error(`Gagal membaca laporan dari Redis (${res.status}).`);
+    const { result } = (await res.json()) as { result: string | null };
+    return result ? JSON.parse(result) : [];
   }
+  if (!existsSync(REPORTS_FILE)) return [];
+  const parsed = JSON.parse(readFileSync(REPORTS_FILE, "utf8"));
+  return Array.isArray(parsed) ? parsed : [];
 }
 
-function persistReports() {
-  try {
-    mkdirSync(DATA_DIR, { recursive: true });
-    writeFileSync(REPORTS_FILE, JSON.stringify(store.dailyCheckReports, null, 2), "utf8");
-  } catch {
-    // shortcut: fallback to in-memory storage if filesystem is read-only.
+// Throws on failure so the API reports an error instead of a fake success.
+async function saveReports(reports: DailyCheckReport[]) {
+  if (REDIS_URL && REDIS_TOKEN) {
+    const res = await fetch(`${REDIS_URL}/set/${REDIS_KEY}`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${REDIS_TOKEN}` },
+      body: JSON.stringify(reports),
+      cache: "no-store",
+    });
+    if (!res.ok) throw new Error(`Gagal menyimpan laporan ke Redis (${res.status}).`);
+    return;
   }
+  mkdirSync(DATA_DIR, { recursive: true });
+  writeFileSync(REPORTS_FILE, JSON.stringify(reports, null, 2), "utf8");
 }
 
-export function listDailyCheckReports(): DailyCheckReport[] {
-  ensureLoaded();
-  return store.dailyCheckReports
-    .slice()
-    .sort((a, b) => b.tgl.localeCompare(a.tgl) || b.createdAt.localeCompare(a.createdAt));
+export async function listDailyCheckReports(): Promise<DailyCheckReport[]> {
+  const reports = await loadReports();
+  return reports.sort((a, b) => b.tgl.localeCompare(a.tgl) || b.createdAt.localeCompare(a.createdAt));
 }
 
 export function toPublicReportSummary(report: DailyCheckReport) {
@@ -65,33 +73,33 @@ export function toPublicReportSummary(report: DailyCheckReport) {
   };
 }
 
-export function addDailyCheckReport(input: Omit<DailyCheckReport, "id" | "createdAt">): DailyCheckReport {
-  ensureLoaded();
+// shortcut: read-modify-write of one key, two reports sent in the same instant can overwrite each other; use one key per report if traffic grows.
+export async function addDailyCheckReport(
+  input: Omit<DailyCheckReport, "id" | "createdAt">,
+): Promise<DailyCheckReport> {
+  const reports = await loadReports();
   const report: DailyCheckReport = {
     ...input,
     id: randomUUID(),
     createdAt: new Date().toISOString(),
   };
-  store.dailyCheckReports.push(report);
-  persistReports();
+  reports.push(report);
+  await saveReports(reports);
   return report;
 }
 
-export function deleteDailyCheckReport(id: string): boolean {
-  ensureLoaded();
-  const before = store.dailyCheckReports.length;
-  store.dailyCheckReports = store.dailyCheckReports.filter((item) => item.id !== id);
-  if (store.dailyCheckReports.length === before) return false;
-  persistReports();
+export async function deleteDailyCheckReport(id: string): Promise<boolean> {
+  const reports = await loadReports();
+  const remaining = reports.filter((item) => item.id !== id);
+  if (remaining.length === reports.length) return false;
+  await saveReports(remaining);
   return true;
 }
 
-export function clearDailyCheckReports(): number {
-  ensureLoaded();
-  const count = store.dailyCheckReports.length;
-  store.dailyCheckReports = [];
-  persistReports();
-  return count;
+export async function clearDailyCheckReports(): Promise<number> {
+  const reports = await loadReports();
+  await saveReports([]);
+  return reports.length;
 }
 
 function isValidIsoDate(value: unknown): value is string {

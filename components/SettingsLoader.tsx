@@ -3,9 +3,9 @@ import SimSettingsPanel from "@/components/SimSettingsPanel";
 import { listDailyCheckReports } from "@/lib/daily-check-store";
 import { getSettingsData } from "@/lib/data";
 
-export default function SettingsLoader() {
+export default async function SettingsLoader() {
   const data = getSettingsData();
-  const initialReportCount = listDailyCheckReports().length;
+  const initialReportCount = (await listDailyCheckReports()).length;
   return (
     <>
       <SimSettingsPanel initialReportCount={initialReportCount} />
