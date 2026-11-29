@@ -26,7 +26,8 @@ async function AdminDashboard() {
   if (!session) redirect("/login");
   if (session.role !== "admin") redirect("/stats");
 
-  const reports = await listDailyCheckReports();
+  // Redis down must not crash the page; AdminDashboardClient refetches /api/daily-check on mount.
+  const reports = await listDailyCheckReports().catch(() => []);
   const sim = getSimulationPayload();
   return (
     <AdminDashboardClient
