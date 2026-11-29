@@ -20,7 +20,8 @@ export default function StatsPage() {
 
 async function StatsGate() {
   await connection();
-  const initialReports = (await listDailyCheckReports()).map(toPublicReportSummary);
+  // Redis down must not crash the page; DashboardClient refetches /api/daily-check on mount.
+  const initialReports = (await listDailyCheckReports().catch(() => [])).map(toPublicReportSummary);
   const sim = getSimulationPayload();
   return (
     <DashboardClient

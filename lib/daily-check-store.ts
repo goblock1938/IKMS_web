@@ -21,13 +21,33 @@ const REDIS_URL = process.env.UPSTASH_REDIS_REST_URL;
 const REDIS_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN;
 const REDIS_KEY = "daily-check-reports";
 
+// Upstash REST sometimes drops, hangs or rate-limits (429/5xx); retry those with a timeout instead of failing the page.
+// GET and SET of the whole key are idempotent, so retrying cannot duplicate data.
+async function redis(command: string, body?: string): Promise<Response> {
+  let last: unknown;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    if (attempt) await new Promise((r) => setTimeout(r, 300 * attempt));
+    try {
+      const res = await fetch(`${REDIS_URL}/${command}/${REDIS_KEY}`, {
+        method: body === undefined ? "GET" : "POST",
+        headers: { Authorization: `Bearer ${REDIS_TOKEN}` },
+        body,
+        cache: "no-store",
+        signal: AbortSignal.timeout(5000),
+      });
+      if (res.ok || (res.status !== 429 && res.status < 500)) return res;
+      last = new Error(`Redis ${res.status}`);
+    } catch (error) {
+      last = error;
+    }
+  }
+  throw new Error(`Redis tidak dapat dihubungi: ${String(last)}`);
+}
+
 // Netlify functions have a read-only, per-instance filesystem, so production must use Redis; the file is for local dev.
 async function loadReports(): Promise<DailyCheckReport[]> {
   if (REDIS_URL && REDIS_TOKEN) {
-    const res = await fetch(`${REDIS_URL}/get/${REDIS_KEY}`, {
-      headers: { Authorization: `Bearer ${REDIS_TOKEN}` },
-      cache: "no-store",
-    });
+    const res = await redis("get");
     if (!res.ok) throw new Error(`Gagal membaca laporan dari Redis (${res.status}).`);
     const { result } = (await res.json()) as { result: string | null };
     return result ? JSON.parse(result) : [];
@@ -40,12 +60,7 @@ async function loadReports(): Promise<DailyCheckReport[]> {
 // Throws on failure so the API reports an error instead of a fake success.
 async function saveReports(reports: DailyCheckReport[]) {
   if (REDIS_URL && REDIS_TOKEN) {
-    const res = await fetch(`${REDIS_URL}/set/${REDIS_KEY}`, {
-      method: "POST",
-      headers: { Authorization: `Bearer ${REDIS_TOKEN}` },
-      body: JSON.stringify(reports),
-      cache: "no-store",
-    });
+    const res = await redis("set", JSON.stringify(reports));
     if (!res.ok) throw new Error(`Gagal menyimpan laporan ke Redis (${res.status}).`);
     return;
   }
