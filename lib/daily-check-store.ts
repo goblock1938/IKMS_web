@@ -50,7 +50,16 @@ async function loadReports(): Promise<DailyCheckReport[]> {
     const res = await redis("get");
     if (!res.ok) throw new Error(`Gagal membaca laporan dari Redis (${res.status}).`);
     const { result } = (await res.json()) as { result: string | null };
-    return result ? JSON.parse(result) : [];
+    if (!result) return [];
+    // Throw instead of returning [] so the next save cannot overwrite the existing data.
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(result);
+    } catch {
+      parsed = null;
+    }
+    if (!Array.isArray(parsed)) throw new Error("Data laporan di Redis rusak (bukan JSON array).");
+    return parsed;
   }
   if (!existsSync(REPORTS_FILE)) return [];
   const parsed = JSON.parse(readFileSync(REPORTS_FILE, "utf8"));

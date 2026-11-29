@@ -9,10 +9,22 @@ import {
   toPublicReportSummary,
 } from "@/lib/daily-check-store";
 
+// Surface the real storage failure (Redis status, timeout, read-only disk) instead of a bare 500.
+function storeError(error: unknown) {
+  console.error("[daily-check]", error);
+  const detail = error instanceof Error ? error.message : String(error);
+  return Response.json({ error: `Penyimpanan laporan gagal: ${detail}` }, { status: 503 });
+}
+
 export async function GET() {
   await connection();
   const session = await getSessionRole();
-  const reports = await listDailyCheckReports();
+  let reports;
+  try {
+    reports = await listDailyCheckReports();
+  } catch (error) {
+    return storeError(error);
+  }
   const totalChecked = reports.reduce((sum, item) => sum + item.periksa, 0);
   const totalSymptomatic = reports.reduce((sum, item) => sum + item.gejala, 0);
   const workshops = new Set(reports.map((item) => item.kode)).size;
@@ -43,7 +55,12 @@ export async function POST(request: NextRequest) {
     return Response.json({ error: parsed.error }, { status: 400 });
   }
 
-  const saved = await addDailyCheckReport(parsed.data);
+  let saved;
+  try {
+    saved = await addDailyCheckReport(parsed.data);
+  } catch (error) {
+    return storeError(error);
+  }
   revalidatePath("/admin");
   revalidatePath("/stats");
   revalidatePath("/settings");

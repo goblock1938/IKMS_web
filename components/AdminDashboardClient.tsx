@@ -45,7 +45,8 @@ export default function AdminDashboardClient({
         fetch("/api/simulation?section=dashboard", { cache: "no-store" }),
       ]);
       if (!reportsRes.ok) {
-        setError("Gagal memuat laporan dari API.");
+        const body = (await reportsRes.json().catch(() => ({}))) as { error?: string };
+        setError(body.error ?? "Gagal memuat laporan dari API.");
         return;
       }
       const data = (await reportsRes.json()) as { reports?: DailyCheckReport[] };
