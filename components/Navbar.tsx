@@ -1,13 +1,14 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import AccountLinks from "@/components/AccountLinks";
+import NavLink from "@/components/NavLink";
 
 export default function Navbar() {
   return (
-    <header className="relative z-[3] bg-background">
+    <header className="sticky top-0 z-[3] border-b border-border/70 bg-background/80 backdrop-blur-md">
       <nav
         aria-label="Navigasi utama"
-        className="mx-auto flex min-h-[76px] w-full max-w-[1344px] items-center justify-between gap-7 px-8 max-[1000px]:gap-5 max-[720px]:min-h-[66px] max-[720px]:gap-4 max-[720px]:px-[18px] max-[400px]:gap-[10px] max-[400px]:px-3"
+        className="mx-auto flex min-h-16 w-full max-w-[1344px] items-center justify-between gap-7 px-8 max-[1000px]:gap-5 max-[720px]:min-h-14 max-[720px]:gap-4 max-[720px]:px-[18px] max-[400px]:gap-[10px] max-[400px]:px-3"
       >
         <Link
           href="/"
@@ -24,24 +25,10 @@ export default function Navbar() {
           <span>Siaga BBM</span>
         </Link>
         <div className="flex items-center gap-6 max-[1000px]:gap-4 max-[720px]:max-w-[calc(100vw-106px)] max-[720px]:gap-[15px] max-[720px]:overflow-x-auto max-[400px]:max-w-[calc(100vw-91px)] max-[400px]:gap-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          <Link
-            href="/"
-            className="inline-flex min-h-[42px] shrink-0 items-center justify-center text-sm font-medium text-muted no-underline transition-colors hover:text-text max-[720px]:text-[13px] max-[400px]:text-xs"
-          >
-            Beranda
-          </Link>
-          <Link
-            href="/about"
-            className="inline-flex min-h-[42px] shrink-0 items-center justify-center text-sm font-medium text-muted no-underline transition-colors hover:text-text max-[720px]:text-[13px] max-[400px]:text-xs"
-          >
-            Tentang
-          </Link>
-          <Link
-            href="/stats"
-            className="inline-flex min-h-[42px] shrink-0 items-center justify-center text-sm font-medium text-muted no-underline transition-colors hover:text-text max-[720px]:text-[13px] max-[400px]:text-xs"
-          >
-            Statistik
-          </Link>
+          <NavLink href="/">Beranda</NavLink>
+          <NavLink href="/about">Tentang</NavLink>
+          <NavLink href="/stats">Statistik</NavLink>
+          <NavLink href="/daily-check">Input Checking Harian</NavLink>
           <div className="flex items-center gap-6 max-[1000px]:gap-4 max-[720px]:gap-3">
             <Suspense fallback={null}>
               <AccountLinks />

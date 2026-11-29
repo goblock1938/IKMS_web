@@ -34,11 +34,12 @@ export default function Home() {
           </h1>
           <p className="mt-[30px] max-w-[510px] text-[clamp(17px,1.55vw,20px)] leading-[1.55] text-[#343a40] max-[720px]:mt-5 max-[720px]:text-[17px]">
             Memadukan sensor kapasitif untuk sampel tangki dan laporan mekanik
-            bengkel dalam skenario peringatan dini SIAGA BBM penelitian IKMS 2026.
+            bengkel dalam skenario peringatan dini SIAGA BBM penelitian IKMS
+            2026.
           </p>
           <div className="mt-8 flex items-center gap-6 max-[720px]:mt-[22px] max-[720px]:flex-wrap max-[720px]:gap-x-5 max-[720px]:gap-y-2.5">
             <Link
-              className="inline-flex min-h-12 items-center justify-center rounded-md bg-text px-5 text-[15px] font-semibold text-white no-underline transition hover:-translate-y-px hover:bg-[#34383d] max-[720px]:min-h-[46px]"
+              className="inline-flex min-h-12 items-center justify-center rounded-full bg-text px-6 text-[15px] font-semibold text-white no-underline transition hover:-translate-y-px hover:bg-accent active:scale-95 max-[720px]:min-h-[46px]"
               href="/stats"
             >
               Masuk ke statistik data
@@ -55,7 +56,7 @@ export default function Home() {
           </p>
         </div>
         <div
-          className="relative min-h-[478px] overflow-hidden bg-accent max-[1000px]:min-h-[420px] max-[720px]:min-h-[360px] max-[400px]:min-h-[320px]"
+          className="relative min-h-[478px] overflow-hidden rounded-2xl bg-accent max-[1000px]:min-h-[420px] max-[720px]:min-h-[360px] max-[400px]:min-h-[320px]"
           aria-label="Pratinjau dashboard simulasi"
         >
           <div
@@ -72,7 +73,7 @@ export default function Home() {
       </section>
 
       <section
-        className={`${SECTION} grid min-h-[248px] grid-cols-[minmax(0,1.1fr)_minmax(300px,0.9fr)] items-center gap-12 bg-[#101820] px-[52px] py-[42px] text-white max-[1000px]:grid-cols-[1fr_0.8fr] max-[1000px]:gap-7 max-[1000px]:p-9 max-[720px]:min-h-0 max-[720px]:grid-cols-1 max-[720px]:gap-6 max-[720px]:px-6 max-[720px]:py-[30px]`}
+        className={`${SECTION} grid min-h-[248px] grid-cols-[minmax(0,1.1fr)_minmax(300px,0.9fr)] items-center gap-12 rounded-2xl border border-border bg-surface px-[52px] py-[42px] max-[1000px]:grid-cols-[1fr_0.8fr] max-[1000px]:gap-7 max-[1000px]:p-9 max-[720px]:min-h-0 max-[720px]:grid-cols-1 max-[720px]:gap-6 max-[720px]:px-6 max-[720px]:py-[30px]`}
         aria-labelledby="site-statement-title"
         data-reveal
       >
@@ -87,13 +88,13 @@ export default function Home() {
           className="grid w-full max-w-[340px] justify-self-end gap-3.5 max-[720px]:w-full max-[720px]:justify-self-start max-[720px]:gap-1"
           aria-label="Elektroda E1 di bawah, E2 di tengah, dan E3 di atas"
         >
-          <span className="flex min-h-9 items-center gap-3 text-sm before:h-[3px] before:w-11 before:shrink-0 before:bg-[#7eb1f4] before:content-[''] max-[720px]:min-h-8 max-[720px]:text-[13px]">
+          <span className="flex min-h-9 items-center gap-3 text-sm before:h-[3px] before:w-11 before:shrink-0 before:bg-accent before:content-[''] max-[720px]:min-h-8 max-[720px]:text-[13px]">
             E1 · bawah
           </span>
-          <span className="flex min-h-9 items-center gap-3 text-sm before:h-[3px] before:w-11 before:shrink-0 before:bg-[#7eb1f4] before:content-[''] max-[720px]:min-h-8 max-[720px]:text-[13px]">
+          <span className="flex min-h-9 items-center gap-3 text-sm before:h-[3px] before:w-11 before:shrink-0 before:bg-accent before:content-[''] max-[720px]:min-h-8 max-[720px]:text-[13px]">
             E2 · tengah
           </span>
-          <span className="flex min-h-9 items-center gap-3 text-sm before:h-[3px] before:w-11 before:shrink-0 before:bg-[#7eb1f4] before:content-[''] max-[720px]:min-h-8 max-[720px]:text-[13px]">
+          <span className="flex min-h-9 items-center gap-3 text-sm before:h-[3px] before:w-11 before:shrink-0 before:bg-accent before:content-[''] max-[720px]:min-h-8 max-[720px]:text-[13px]">
             E3 · atas
           </span>
         </div>
@@ -145,8 +146,8 @@ export default function Home() {
           </p>
         </div>
         <div className="grid grid-cols-3 gap-6 max-[1000px]:gap-3.5 max-[720px]:grid-cols-1 max-[720px]:gap-[34px]">
-          <article className="min-w-0" data-reveal>
-            <div className="flex min-h-[250px] items-center bg-[#e9edf2] p-[18px] max-[1000px]:min-h-[230px] max-[1000px]:p-3 max-[720px]:min-h-[220px] max-[720px]:p-4 [&>*]:w-full">
+          <article className="group min-w-0" data-reveal>
+            <div className="flex min-h-[250px] items-center rounded-xl border border-border bg-surface p-[18px] transition duration-300 group-hover:-translate-y-1 group-hover:shadow-lg group-hover:shadow-black/5 max-[1000px]:min-h-[230px] max-[1000px]:p-3 max-[720px]:min-h-[220px] max-[720px]:p-4 [&>*]:w-full">
               <ReportPreview />
             </div>
             <h3 className="mt-[23px] text-xl font-semibold tracking-[-0.025em] max-[720px]:mt-3.5">
@@ -156,8 +157,8 @@ export default function Home() {
               Catat gejala kendaraan, BBM terakhir, dan pemeriksaan kelistrikan.
             </p>
           </article>
-          <article className="min-w-0" data-reveal>
-            <div className="flex min-h-[250px] items-center bg-[#e9edf2] p-[18px] max-[1000px]:min-h-[230px] max-[1000px]:p-3 max-[720px]:min-h-[220px] max-[720px]:p-4 [&>*]:w-full">
+          <article className="group min-w-0" data-reveal>
+            <div className="flex min-h-[250px] items-center rounded-xl border border-border bg-surface p-[18px] transition duration-300 group-hover:-translate-y-1 group-hover:shadow-lg group-hover:shadow-black/5 max-[1000px]:min-h-[230px] max-[1000px]:p-3 max-[720px]:min-h-[220px] max-[720px]:p-4 [&>*]:w-full">
               <SensorPreview />
             </div>
             <h3 className="mt-[23px] text-xl font-semibold tracking-[-0.025em] max-[720px]:mt-3.5">
@@ -167,8 +168,8 @@ export default function Home() {
               Bandingkan frekuensi E1, E2, dan E3 terhadap baseline tabung.
             </p>
           </article>
-          <article className="min-w-0" data-reveal>
-            <div className="flex min-h-[250px] items-center bg-[#e9edf2] p-[18px] max-[1000px]:min-h-[230px] max-[1000px]:p-3 max-[720px]:min-h-[220px] max-[720px]:p-4 [&>*]:w-full">
+          <article className="group min-w-0" data-reveal>
+            <div className="flex min-h-[250px] items-center rounded-xl border border-border bg-surface p-[18px] transition duration-300 group-hover:-translate-y-1 group-hover:shadow-lg group-hover:shadow-black/5 max-[1000px]:min-h-[230px] max-[1000px]:p-3 max-[720px]:min-h-[220px] max-[720px]:p-4 [&>*]:w-full">
               <DecisionPreview />
             </div>
             <h3 className="mt-[23px] text-xl font-semibold tracking-[-0.025em] max-[720px]:mt-3.5">
@@ -183,7 +184,7 @@ export default function Home() {
       </section>
 
       <section
-        className={`${SECTION} grid grid-cols-[0.8fr_1.2fr] items-center gap-[7%] bg-[#e5ebf2] px-[52px] py-16 max-[720px]:grid-cols-1 max-[720px]:gap-6 max-[720px]:px-5 max-[720px]:py-7`}
+        className={`${SECTION} grid grid-cols-[0.8fr_1.2fr] items-center gap-[7%] rounded-2xl border border-border px-[52px] py-16 max-[720px]:grid-cols-1 max-[720px]:gap-6 max-[720px]:px-5 max-[720px]:py-7`}
         id="data"
         aria-labelledby="data-title"
       >
@@ -200,7 +201,7 @@ export default function Home() {
         </div>
         <div className="grid grid-cols-3 gap-2.5 max-[720px]:grid-cols-1 max-[720px]:gap-2">
           <article
-            className="flex min-h-[146px] flex-col justify-between bg-white p-[17px_15px] max-[720px]:min-h-[95px] max-[720px]:flex-row max-[720px]:items-center max-[720px]:gap-4 max-[720px]:p-3.5"
+            className="flex min-h-[146px] flex-col justify-between rounded-xl border border-border bg-surface p-[17px_15px] transition hover:border-accent/40 hover:-translate-y-0.5 max-[720px]:min-h-[95px] max-[720px]:flex-row max-[720px]:items-center max-[720px]:gap-4 max-[720px]:p-3.5"
             data-reveal
           >
             <strong className="tabular-nums text-[clamp(29px,3vw,42px)] font-medium tracking-[-0.045em] max-[720px]:min-w-[84px] max-[720px]:text-[34px]">
@@ -211,18 +212,18 @@ export default function Home() {
             </span>
           </article>
           <article
-            className="flex min-h-[146px] flex-col justify-between bg-[#101820] p-[17px_15px] text-white max-[720px]:min-h-[95px] max-[720px]:flex-row max-[720px]:items-center max-[720px]:gap-4 max-[720px]:p-3.5"
+            className="flex min-h-[146px] flex-col justify-between rounded-xl border border-border bg-surface p-[17px_15px] transition hover:border-accent/40 hover:-translate-y-0.5 max-[720px]:min-h-[95px] max-[720px]:flex-row max-[720px]:items-center max-[720px]:gap-4 max-[720px]:p-3.5"
             data-reveal
           >
             <strong className="tabular-nums text-[clamp(29px,3vw,42px)] font-medium tracking-[-0.045em] max-[720px]:min-w-[84px] max-[720px]:text-[34px]">
               {workshopsReporting}
             </strong>
-            <span className="max-w-40 text-xs leading-[1.4] text-[#e0e5eb] max-[720px]:ml-auto max-[720px]:max-w-[190px] max-[720px]:text-right max-[720px]:text-[13px]">
+            <span className="max-w-40 text-xs leading-[1.4] text-[#343a40] max-[720px]:ml-auto max-[720px]:max-w-[190px] max-[720px]:text-right max-[720px]:text-[13px]">
               Bengkel simulasi (S1–S4) melapor
             </span>
           </article>
           <article
-            className="flex min-h-[146px] flex-col justify-between bg-[#d5e4f7] p-[17px_15px] max-[720px]:min-h-[95px] max-[720px]:flex-row max-[720px]:items-center max-[720px]:gap-4 max-[720px]:p-3.5"
+            className="flex min-h-[146px] flex-col justify-between rounded-xl border border-border bg-surface p-[17px_15px] transition hover:border-accent/40 hover:-translate-y-0.5 max-[720px]:min-h-[95px] max-[720px]:flex-row max-[720px]:items-center max-[720px]:gap-4 max-[720px]:p-3.5"
             data-reveal
           >
             <strong className="tabular-nums text-[clamp(29px,3vw,42px)] font-medium tracking-[-0.045em] max-[720px]:min-w-[84px] max-[720px]:text-[34px]">
@@ -235,25 +236,6 @@ export default function Home() {
         </div>
       </section>
 
-      <Link
-        className={`${SECTION} mt-[120px] mb-[30px] grid min-h-[170px] grid-cols-[1fr_auto_44px] items-center gap-6 bg-[#101820] px-12 py-[34px] text-white no-underline transition-colors hover:bg-[#202c38] max-[720px]:mt-[72px] max-[720px]:mb-[18px] max-[720px]:min-h-[130px] max-[720px]:grid-cols-[1fr_36px] max-[720px]:gap-2 max-[720px]:px-[22px] max-[720px]:py-[22px]`}
-        href="/login"
-      >
-        <span className="max-w-[640px] text-[clamp(22px,3vw,36px)] font-medium leading-[1.15] tracking-[-0.035em] max-[720px]:col-span-full max-[720px]:text-[27px]">
-          Masuk untuk melihat dashboard dan laporan berizin.
-        </span>
-        <strong className="text-base font-medium max-[720px]:text-sm">
-          Masuk
-        </strong>
-        <svg viewBox="0 0 48 48" aria-hidden="true">
-          <path
-            d="M10 38 38 10M13 10h25v25"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.5"
-          />
-        </svg>
-      </Link>
       <SiteMotion />
     </main>
   );

@@ -59,12 +59,19 @@ export default function DashboardClient({
         ]);
         if (!active) return;
         if (reportsRes.ok) {
-          const data = (await reportsRes.json()) as { reports?: PublicReportItem[] };
+          const data = (await reportsRes.json()) as {
+            reports?: PublicReportItem[];
+          };
           if (active && Array.isArray(data.reports)) setReports(data.reports);
         }
         if (simRes.ok) {
-          const simData = (await simRes.json()) as Partial<SimulationDashboardPayload>;
-          if (active && Array.isArray(simData.derau) && simData.derau.length > 0) {
+          const simData =
+            (await simRes.json()) as Partial<SimulationDashboardPayload>;
+          if (
+            active &&
+            Array.isArray(simData.derau) &&
+            simData.derau.length > 0
+          ) {
             setSimDerau(simData.derau);
           }
           if (active && simData.seri) setSimSeri(simData.seri);
@@ -96,8 +103,14 @@ export default function DashboardClient({
     return () => window.clearInterval(timer);
   }, [playing]);
 
-  const cusum = useMemo(() => calcScenarioCusum(settings.hMul, simSeri), [settings.hMul, simSeri]);
-  const dr = useMemo(() => derauRow(settings.sigma, simDerau), [settings.sigma, simDerau]);
+  const cusum = useMemo(
+    () => calcScenarioCusum(settings.hMul, simSeri),
+    [settings.hMul, simSeri],
+  );
+  const dr = useMemo(
+    () => derauRow(settings.sigma, simDerau),
+    [settings.sigma, simDerau],
+  );
   const tubes = useMemo(
     () => BLENDS.map((b) => bacaSensor(b, air, settings.sigma, seed)),
     [air, settings.sigma, seed],
@@ -134,10 +147,12 @@ export default function DashboardClient({
       <div className="space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h1 className="text-xl font-black tracking-tight sm:text-2xl">Dasbor Pemantauan</h1>
+            <h1 className="text-xl font-black tracking-tight sm:text-2xl">
+              Dasbor Pemantauan
+            </h1>
             <p className="text-sm text-zinc-500">
-              Skenario simulasi jaringan empat bengkel. Semua angka di halaman ini sama dengan full
-              paper IKMS 2026 dan bukan data lapangan.
+              Skenario simulasi jaringan empat bengkel. Semua angka di halaman
+              ini sama dengan full paper IKMS 2026 dan bukan data lapangan.
             </p>
           </div>
           <span className="inline-flex items-center rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-bold text-blue-700">
@@ -162,8 +177,11 @@ export default function DashboardClient({
               >
                 {playing ? "Jeda" : "Putar dari awal"}
               </button>
-              <label htmlFor="daySlider" className="text-sm font-semibold text-zinc-800">
-                Hari ke-<b className="tabular-nums">{day}</b>
+              <label
+                htmlFor="daySlider"
+                className="text-sm font-semibold text-zinc-800"
+              >
+                Hari ke-<b className="tabular-nums">({day})</b>
               </label>
               <input
                 id="daySlider"
@@ -181,7 +199,10 @@ export default function DashboardClient({
             </div>
             <p className="text-xs text-zinc-500">{dayHint}</p>
             <div className="flex flex-wrap items-center gap-3 border-t border-zinc-100 pt-3">
-              <span id="lblSensor" className="text-xs font-semibold text-zinc-700">
+              <span
+                id="lblSensor"
+                className="text-xs font-semibold text-zinc-700"
+              >
                 Hasil uji sampel tangki SPBU
               </span>
               <div
@@ -213,7 +234,8 @@ export default function DashboardClient({
                 ))}
               </div>
               <span className="text-xs text-zinc-500">
-                Bawaannya Normal, sesuai kasus 2025 ketika uji di dua SPBU tidak menemukan air.
+                Bawaannya Normal, sesuai kasus 2025 ketika uji di dua SPBU tidak
+                menemukan air.
               </span>
             </div>
           </div>
