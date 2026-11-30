@@ -43,8 +43,8 @@ export default function HomeDistrictDemo() {
         </div>
       </div>
       <p className="my-[25px] mb-[15px] text-sm text-muted">
-        <strong className="tabular-nums text-[21px] font-medium text-text">{totalCases}</strong> kendaraan bergejala dari{" "}
-        <strong className="tabular-nums text-[21px] font-medium text-text">{rows.length}</strong> bengkel simulasi
+        <strong className="tabular-nums text-[21px] font-medium max-[400px]:text-[17px] text-text">{totalCases}</strong> kendaraan bergejala dari{" "}
+        <strong className="tabular-nums text-[21px] font-medium max-[400px]:text-[17px] text-text">{rows.length}</strong> bengkel simulasi
       </p>
       <ul className="m-0 grid list-none gap-0 p-0">
         {rows.map((row) => (

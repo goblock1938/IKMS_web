@@ -14,7 +14,7 @@ export default function AuthForm() {
             <span className="h-2 w-2 rounded-full bg-white" aria-hidden="true" />
             IKMS
           </p>
-          <h1 id="login-title" className="m-0 text-[27px] font-semibold leading-[1.2] tracking-[-0.04em]">Masuk ke dashboard</h1>
+          <h1 id="login-title" className="m-0 text-[27px] font-semibold leading-[1.2] max-[720px]:text-[23px] max-[400px]:text-xl tracking-[-0.04em]">Masuk ke dashboard</h1>
           <p className="mt-1.5 text-sm text-[#c4c4c4]">Masukkan kata sandi akses untuk melanjutkan.</p>
           <form action={action} className="mt-[26px] grid gap-2 max-[720px]:mt-[22px]">
             <label htmlFor="login-password" className="mt-2 text-sm font-medium text-[#f5f5f5]">Kata sandi</label>

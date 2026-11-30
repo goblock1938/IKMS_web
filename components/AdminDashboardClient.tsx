@@ -109,7 +109,7 @@ export default function AdminDashboardClient({
       <div className="mx-auto w-[calc(100%-32px)] max-w-6xl space-y-6 py-8 pb-16">
         <header className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h1 className="m-0 text-[27px] font-semibold leading-[1.2] tracking-[-0.04em] text-zinc-900">
+            <h1 className="m-0 text-[27px] font-semibold leading-[1.2] max-[720px]:text-[23px] max-[400px]:text-xl tracking-[-0.04em] text-zinc-900">
               Dashboard Admin
             </h1>
             <p className="mt-1.5 text-sm text-muted">
@@ -144,7 +144,7 @@ export default function AdminDashboardClient({
                 Laporan Daily Check
               </span>
             </div>
-            <p className="mt-2 text-2xl leading-none font-black text-zinc-900 tabular-nums">
+            <p className="mt-2 text-2xl max-[720px]:text-xl leading-none font-black text-zinc-900 tabular-nums">
               {reports.length}
             </p>
             <p className="mt-1.5 text-xs text-zinc-500">
@@ -159,7 +159,7 @@ export default function AdminDashboardClient({
                 Kendaraan Diperiksa
               </span>
             </div>
-            <p className="mt-2 text-2xl leading-none font-black text-zinc-900 tabular-nums">
+            <p className="mt-2 text-2xl max-[720px]:text-xl leading-none font-black text-zinc-900 tabular-nums">
               {summary.totalChecked}
             </p>
             <p className="mt-1.5 text-xs text-zinc-500">akumulasi seluruh laporan masuk</p>
@@ -173,7 +173,7 @@ export default function AdminDashboardClient({
               </span>
             </div>
             <p
-              className={`mt-2 text-2xl leading-none font-black tabular-nums ${
+              className={`mt-2 text-2xl max-[720px]:text-xl leading-none font-black tabular-nums ${
                 summary.totalSymptomatic > 0 ? "text-amber-600" : "text-zinc-900"
               }`}
             >
@@ -193,7 +193,7 @@ export default function AdminDashboardClient({
                 Simulasi CUSUM (H+{sim.day})
               </span>
             </div>
-            <p className="mt-2 text-2xl leading-none font-black text-orange-600 tabular-nums">
+            <p className="mt-2 text-2xl max-[720px]:text-xl leading-none font-black text-orange-600 tabular-nums">
               {fmtId(sim.score, 1)}
               <span className="ml-1.5 text-xs font-semibold text-zinc-400">
                 / h = {fmtId(sim.cusum.h, 2)}
@@ -272,8 +272,11 @@ export default function AdminDashboardClient({
               </Link>
             </div>
             <p className="mt-1 text-xs text-zinc-500">
-              Pembacaan model fisik backend untuk E0–E20 terhadap ambang A<sub>L</sub> ={" "}
-              {fmtId(sim.tubes[0].AL, 2)}%.
+              Pembacaan model fisik backend untuk E0–E20 terhadap{" "}
+              <span className="whitespace-nowrap">
+                ambang A<sub>L</sub> = {fmtId(sim.tubes[0].AL, 2)}%
+              </span>
+              .
             </p>
             <div className="mt-3 overflow-x-auto rounded-lg border border-zinc-200">
               <table className="w-full text-xs">
@@ -291,7 +294,13 @@ export default function AdminDashboardClient({
                       <td className="px-3 py-2 font-bold text-zinc-900">
                         TB-{String(idx + 1).padStart(2, "0")} · {t.blend}
                       </td>
-                      <td className="px-3 py-2 text-zinc-600">{t.kond}</td>
+                      <td className="px-3 py-2 text-zinc-600">
+                        {t.kond}
+                        {(t.status === "lapisan") !==
+                          (t.kond === "berlapis" || t.kond === "air bebas") && (
+                          <span className="font-semibold text-red-600"> · sensor meleset</span>
+                        )}
+                      </td>
                       <td className="px-3 py-2 text-right font-semibold tabular-nums">
                         {fmtId(t.sel, 2)}%
                       </td>

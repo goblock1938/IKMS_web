@@ -90,7 +90,8 @@ function LabCurveChart({ b, AL, labAir }: { b: Blend; AL: number; labAir: number
         strokeDasharray="5 4"
       />
       <text x={x1} y={Y(AL) - 5} textAnchor="end" fontSize="11" fontWeight="700" fill="#27272a">
-        A_L {fmtId(AL, 2)}%
+        <tspan>A</tspan><tspan fontSize="8" dy="3">L</tspan>
+        <tspan dy="-3"> {fmtId(AL, 2)}%</tspan>
       </text>
       <polyline
         points={xs.map((s) => `${X(s).toFixed(1)},${Y(vals[s]).toFixed(1)}`).join(" ")}
@@ -345,7 +346,7 @@ export default function AboutClient() {
             </h1>
             <p className="text-sm text-zinc-500">
               Data prototipe sensor kapasitif, simulasi titrasi E0–E20, dan lini masa kasus motor
-              brebet Jawa Timur 2025.
+              mbrebet Jawa Timur 2025.
             </p>
           </div>
           <div
@@ -407,10 +408,10 @@ export default function AboutClient() {
             >
               <div className="grid gap-3 md:grid-cols-3">
                 <div className="rounded-xl border border-zinc-200 p-4">
-                  <p className="text-[11px] font-semibold tracking-wider text-zinc-500 uppercase">
+                  <p className="text-[11px] font-semibold tracking-wider text-zinc-500">
                     E1 · R 470 kΩ
                   </p>
-                  <p className="mt-1 text-2xl font-black tabular-nums">
+                  <p className="mt-1 text-2xl max-[720px]:text-xl font-black tabular-nums">
                     {fmtId(R.E1.f_rata / 1000, 1)}{" "}
                     <span className="text-sm font-semibold text-zinc-400">kHz</span>
                   </p>
@@ -421,10 +422,10 @@ export default function AboutClient() {
                   </p>
                 </div>
                 <div className="rounded-xl border border-zinc-200 p-4">
-                  <p className="text-[11px] font-semibold tracking-wider text-zinc-500 uppercase">
+                  <p className="text-[11px] font-semibold tracking-wider text-zinc-500">
                     E2 · R 560 kΩ
                   </p>
-                  <p className="mt-1 text-2xl font-black tabular-nums">
+                  <p className="mt-1 text-2xl max-[720px]:text-xl font-black tabular-nums">
                     590–680 <span className="text-sm font-semibold text-zinc-400">kHz</span>
                   </p>
                   <p className="mt-1 text-xs text-zinc-500">
@@ -433,10 +434,10 @@ export default function AboutClient() {
                   </p>
                 </div>
                 <div className="rounded-xl border border-zinc-200 p-4">
-                  <p className="text-[11px] font-semibold tracking-wider text-zinc-500 uppercase">
+                  <p className="text-[11px] font-semibold tracking-wider text-zinc-500">
                     E3 · R 680 kΩ
                   </p>
-                  <p className="mt-1 text-2xl font-black tabular-nums">
+                  <p className="mt-1 text-2xl max-[720px]:text-xl font-black tabular-nums">
                     {fmtId(R.E3.f_rata / 1000, 1)}{" "}
                     <span className="text-sm font-semibold text-zinc-400">kHz</span>
                   </p>
@@ -611,12 +612,20 @@ export default function AboutClient() {
                   <LabCurveChart b={labBbm} AL={dr.a_l} labAir={labAir} />
                   <ul className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-zinc-500">
                     <li className="flex items-center gap-1.5">
-                      <span className="h-0.5 w-4 bg-accent" /> Selisih Δf<sub>E3</sub> - Δf
-                      <sub>E1</sub> tanpa derau
+                      <span className="h-0.5 w-4 bg-accent" />
+                      <span>
+                        Selisih{" "}
+                        <span className="whitespace-nowrap">
+                          Δf<sub>E3</sub> − Δf<sub>E1</sub>
+                        </span>{" "}
+                        tanpa derau
+                      </span>
                     </li>
                     <li className="flex items-center gap-1.5">
-                      <span className="h-0 w-4 border-t-2 border-dashed border-zinc-600" /> Ambang
-                      A<sub>L</sub> pada derau pengaturan
+                      <span className="h-0 w-4 border-t-2 border-dashed border-zinc-600" />
+                      <span>
+                        Ambang A<sub>L</sub> pada derau pengaturan
+                      </span>
                     </li>
                     <li className="flex items-center gap-1.5">
                       <span className="h-2.5 w-2.5 rounded-sm border border-blue-300 bg-blue-100" />{" "}
@@ -751,7 +760,11 @@ export default function AboutClient() {
                   </span>
                 </>
               }
-              description="Ambang A_L dipilih dari 20 percobaan latih, lalu diuji pada 300 percobaan baru (tiap percobaan 16 unit)"
+              description={
+                <>
+                  Ambang A<sub>L</sub> dipilih dari 20 percobaan latih, lalu diuji pada 300 percobaan baru (tiap percobaan 16 unit)
+                </>
+              }
             >
               <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] lg:items-start">
                 <div>
@@ -873,7 +886,7 @@ export default function AboutClient() {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h2 id="h-kasus" className="flex items-center gap-2 text-lg font-extrabold">
-                  <TrendingUpIcon className="h-5 w-5" /> Kasus Motor Brebet 2025
+                  <TrendingUpIcon className="h-5 w-5" /> Kasus Motor Mbrebet 2025
                 </h2>
                 <p className="text-sm text-zinc-500">
                   Lini masa publik di Jawa Timur, 24 Oktober-5 November 2025, disusun dari
@@ -908,7 +921,7 @@ export default function AboutClient() {
                 <p className="text-[11px] font-semibold tracking-wider text-blue-700 uppercase">
                   Hasil simulasi · 10 bengkel
                 </p>
-                <p className="mt-1 text-2xl font-black tabular-nums text-blue-950">
+                <p className="mt-1 text-2xl max-[720px]:text-xl font-black tabular-nums text-blue-950">
                   {pctId(c10.berat.p_sebelum_posko)}%
                 </p>
                 <p className="mt-1 text-xs text-blue-900">

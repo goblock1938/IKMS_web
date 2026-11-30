@@ -118,7 +118,7 @@ export function StatusCard({
             <p className="text-xs font-medium tracking-wider text-zinc-500 uppercase">
               Status saat ini · hari ke-{day}
             </p>
-            <p className={cx("text-2xl leading-tight font-black", style.text)}>{info.nama}</p>
+            <p className={cx("text-2xl max-[720px]:text-xl leading-tight font-black", style.text)}>{info.nama}</p>
           </div>
         </div>
 
@@ -162,7 +162,7 @@ export function StatusCard({
           <p className="text-[11px] font-bold tracking-wider text-zinc-500 uppercase">
             Dugaan tersingkir
           </p>
-          <p className="mt-1 text-2xl leading-none font-black tabular-nums text-zinc-900">
+          <p className="mt-1 text-2xl max-[720px]:text-xl leading-none font-black tabular-nums text-zinc-900">
             {info.elim}
           </p>
           <p className="mt-1 text-xs text-zinc-600">{info.elimT}</p>
@@ -195,7 +195,7 @@ function SummaryItem({
   icon,
   accent,
 }: {
-  label: string;
+  label: ReactNode;
   value: ReactNode;
   sub: ReactNode;
   icon: ReactNode;
@@ -209,7 +209,7 @@ function SummaryItem({
       </div>
       <p
         className={cx(
-          "mt-2 text-2xl leading-none font-black tabular-nums",
+          "mt-2 text-2xl max-[720px]:text-xl leading-none font-black tabular-nums",
           accent === "merah"
             ? "text-red-600"
             : accent === "hijau"
@@ -249,7 +249,7 @@ export function SummaryCards({
         icon={<ClipboardListIcon className={icon} />}
       />
       <SummaryItem
-        label="Rata-rata normal μ₀"
+        label={<>Rata-rata normal <span className="normal-case">μ₀</span></>}
         value={fmtId(cusum.mu0, 2)}
         sub="kendaraan per hari · 28 hari normal"
         icon={<ActivityIcon className={icon} />}
@@ -267,7 +267,14 @@ export function SummaryCards({
       <SummaryItem
         label="Tabung sensor"
         value="4"
-        sub={`${nLap} terbaca lapisan bawah`}
+        sub={
+          <>
+            {nLap} terbaca lapisan bawah
+            <span className="mt-1 block w-fit rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800">
+              Demo titrasi lab, beda dengan uji tangki SPBU
+            </span>
+          </>
+        }
         icon={<FlaskIcon className={icon} />}
         accent={nLap > 0 ? "merah" : "hijau"}
       />
@@ -607,7 +614,7 @@ export function WorkshopNetworkCard({ day }: { day: number }) {
                   {chip.label}
                 </span>
               </div>
-              <p className="mt-2 text-2xl font-black tabular-nums">
+              <p className="mt-2 text-2xl max-[720px]:text-xl font-black tabular-nums">
                 {v}{" "}
                 <span className="text-xs font-medium text-zinc-500">kendaraan hari ini</span>
               </p>
@@ -683,7 +690,7 @@ export function SensorPanelCard({
           <FlaskIcon className="h-4 w-4" /> Panel sensor tabung uji
         </>
       }
-      description="Simulasi titrasi: 100 mL sampel berbahan etanol 96%, tabung berdiameter dalam 27 mm, 25 °C"
+      description="Demo titrasi lab, beda dengan uji tangki SPBU. Simulasi titrasi: 100 mL sampel berbahan etanol 96%, tabung berdiameter dalam 27 mm, 25 °C"
     >
       <div className="mb-4 flex flex-wrap items-center gap-3 rounded-xl border border-zinc-200 bg-zinc-50 p-3">
         <label htmlFor="airSlider" className="text-xs font-semibold text-zinc-700">
@@ -707,7 +714,7 @@ export function SensorPanelCard({
           Baca ulang
         </button>
         <span className="text-xs text-zinc-500">
-          Derau {fmtId(sigma, 1)}% · ambang A<sub>L</sub> {fmtId(alThreshold, 2)}%
+          Derau {fmtId(sigma, 1)}% · <span className="whitespace-nowrap">ambang A<sub>L</sub> {fmtId(alThreshold, 2)}%</span>
         </span>
       </div>
 
@@ -783,8 +790,8 @@ export function SensorPanelCard({
 
       <p className="mt-3 flex items-start gap-1.5 text-[11px] leading-snug text-zinc-500">
         <InfoIcon className="mt-0.5 h-3 w-3 shrink-0" />
-        Status sensor: LAPISAN BAWAH jika selisih Δf<sub>E3</sub> - Δf<sub>E1</sub> lebih besar
-        dari ambang A<sub>L</sub>. Frekuensi dihitung dari model fisik di paper dengan kapasitansi
+        Status sensor: LAPISAN BAWAH jika selisih <span className="whitespace-nowrap">Δf<sub>E3</sub> − Δf<sub>E1</sub></span> lebih besar
+        dari <span className="whitespace-nowrap">ambang A<sub>L</sub></span>. Frekuensi dihitung dari model fisik di paper dengan kapasitansi
         parasit hasil uji prototipe, lalu diberi derau acak sesuai pengaturan. Cp E2 memakai nilai
         tengah E1 dan E3 karena bacaan E2 di uji awal tidak wajar.
       </p>
@@ -870,11 +877,6 @@ function DecisionRow({
               active && "ring-4 ring-zinc-900/70 ring-offset-1",
             )}
           >
-            {active && (
-              <span className="absolute -top-2 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1 rounded-full bg-zinc-900 px-2 py-0.5 text-[9px] font-bold whitespace-nowrap text-white">
-                <CircleDotIcon className="h-2.5 w-2.5" /> KONDISI SAAT INI
-              </span>
-            )}
             <p className="flex items-center justify-center gap-1.5 text-[11px] font-black uppercase sm:text-xs">
               <span className={cx("h-2 w-2 rounded-full", style.dot)} />
               {info.nama}
@@ -885,6 +887,11 @@ function DecisionRow({
             <p className="mt-1 text-[10px] font-semibold opacity-75">
               Dugaan tersingkir: {info.elim}
             </p>
+            {active && (
+              <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-zinc-900 px-1.5 py-px text-[8px] font-bold whitespace-nowrap text-white">
+                <CircleDotIcon className="h-2 w-2" /> KONDISI SAAT INI
+              </span>
+            )}
           </div>
         );
       })}
@@ -919,7 +926,7 @@ export function RecentReportsCard({ reports }: { reports: SummaryReportRow[] }) 
     >
       {visible.length === 0 ? (
         <p className="text-sm text-zinc-500">
-          Belum ada laporan Daily Check yang masuk ke backend API. Isi Form Laporan untuk
+          Belum ada laporan Daily Check yang masuk ke backend API. Isi form Daily Check untuk
           mengirim laporan baru. Laporan bengkel tidak mengubah skenario simulasi di atas.
         </p>
       ) : (

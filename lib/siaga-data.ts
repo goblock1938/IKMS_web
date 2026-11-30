@@ -283,7 +283,7 @@ export const BIAYA = { elektronik: 193226, uji: 186799 };
 export const CUSUM_NET = [
   {
     n: 1,
-    berat: { median: 3.0, p25: 1.0, p75: 4.0, p_sebelum_posko: 0.5815 },
+    berat: { median: 3.0, p25: 1.0, p75: 4.0, p_sebelum_posko: 0.581 },
     ringan: { median: 4.0, p25: 2.0, p75: 6.0, p_sebelum_posko: 0.32975 },
     palsu4: 0.2825,
     palsu5: 0.186,
@@ -306,7 +306,7 @@ export const CUSUM_NET = [
     n: 20,
     berat: { median: 1.0, p25: 1.0, p75: 1.0, p_sebelum_posko: 1.0 },
     ringan: { median: 2.0, p25: 2.0, p75: 2.0, p_sebelum_posko: 0.979 },
-    palsu4: 0.1445,
+    palsu4: 0.144,
     palsu5: 0.080625,
   },
 ] as const;

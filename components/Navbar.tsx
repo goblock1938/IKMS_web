@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import AccountLinks from "@/components/AccountLinks";
 import NavLink from "@/components/NavLink";
+import NavMenu from "@/components/NavMenu";
 
 export default function Navbar() {
   return (
@@ -24,17 +25,17 @@ export default function Navbar() {
           </span>
           <span>Siaga BBM</span>
         </Link>
-        <div className="flex items-center gap-6 max-[1000px]:gap-4 max-[720px]:max-w-[calc(100vw-106px)] max-[720px]:gap-[15px] max-[720px]:overflow-x-auto max-[400px]:max-w-[calc(100vw-91px)] max-[400px]:gap-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <NavMenu>
           <NavLink href="/">Beranda</NavLink>
           <NavLink href="/about">Tentang</NavLink>
           <NavLink href="/stats">Statistik</NavLink>
-          <NavLink href="/daily-check">Input Checking Harian</NavLink>
-          <div className="flex items-center gap-6 max-[1000px]:gap-4 max-[720px]:gap-3">
+          <NavLink href="/daily-check">Daily Check</NavLink>
+          <div className="flex items-center gap-6 max-[1000px]:gap-4 max-[720px]:mt-2 max-[720px]:gap-3">
             <Suspense fallback={null}>
               <AccountLinks />
             </Suspense>
           </div>
-        </div>
+        </NavMenu>
       </nav>
     </header>
   );

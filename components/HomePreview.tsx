@@ -1,9 +1,7 @@
 import {
-  PROTOTIPE,
   SERI,
   bacaSensor,
   calcScenarioCusum,
-  fmtId,
   hitungHari,
   sgnId,
 } from "@/lib/siaga-data";
@@ -117,7 +115,7 @@ export function SensorPreview() {
           </div>
         ))}
       </div>
-      <p className="mt-[13px] text-xs text-muted">{fmtId(PROTOTIPE.suhu, 1)} °C · simulasi</p>
+      <p className="mt-[13px] text-xs text-muted">25 °C</p>
     </div>
   );
 }

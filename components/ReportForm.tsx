@@ -29,7 +29,7 @@ const BBM_OPTIONS = [
 ] as const;
 
 const KELUHAN_OPTIONS = [
-  "Brebet saat digas",
+  "Mbrebet saat digas",
   "Susah dihidupkan",
   "Mati sendiri",
   "Tarikan lemah",
@@ -248,7 +248,7 @@ export default function ReportForm({ today }: { today: string }) {
     <main className="mx-auto w-full max-w-6xl flex-1 space-y-5 px-4 py-6" data-ui="app">
       <div>
         <h1 className="flex items-center gap-2 text-xl font-black tracking-tight sm:text-2xl">
-          <ClipboardListIcon className="h-6 w-6" /> Laporan Harian Bengkel
+          <ClipboardListIcon className="h-6 w-6" /> Daily Check
         </h1>
         <p className="mt-1 text-sm text-zinc-500">Isian berupa pilihan, sekitar 2 menit.</p>
       </div>
@@ -530,7 +530,7 @@ export default function ReportForm({ today }: { today: string }) {
               id="fCatatan"
               rows={3}
               maxLength={300}
-              placeholder="Contoh: 3 motor brebet, semua isi di kecamatan yang sama"
+              placeholder="Contoh: 3 motor mbrebet, semua isi di kecamatan yang sama"
               value={catatan}
               onChange={(event) => setCatatan(event.target.value)}
               className={cx(inputCls, "py-2 text-sm")}
