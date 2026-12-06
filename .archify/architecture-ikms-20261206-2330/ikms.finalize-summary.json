@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "skipped",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "/home/namira/Documents/code/IKMS_web/.archify/architecture-ikms-20261206-2330/candidate.json",
+    "sha256": "d6fc89e732685e6862029ab0120b5d617228d6398f6fbd5796ff929d979a1600",
+    "bytes": 6839
+  },
+  "artifact": {
+    "path": "/home/namira/Documents/code/IKMS_web/.archify/architecture-ikms-20261206-2330/ikms.html",
+    "sha256": "fb0d6a958897045dd70126adcb2d4346be93a717138965688e30f39c2e61a58f",
+    "bytes": 950745
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "skipped"
+  },
+  "failedStage": "browser-check",
+  "diagnostics": [
+    {
+      "code": "viewer/chrome-unavailable",
+      "severity": "warning",
+      "message": "No supported browser found. Install Chrome/Chromium (or Microsoft Edge), or set ARCHIFY_CHROME to its executable path.",
+      "subject": {
+        "artifact": "/home/namira/Documents/code/IKMS_web/.archify/architecture-ikms-20261206-2330/ikms.html"
+      },
+      "evidence": {
+        "executable": null
+      },
+      "supportedFixes": [
+        "set ARCHIFY_CHROME to a Chrome/Chromium executable (or Microsoft Edge) and rerun browser-check"
+      ]
+    }
+  ],
+  "diagnosticSummary": {
+    "total": 1,
+    "shown": 1,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "/home/namira/Documents/code/IKMS_web/.archify/architecture-ikms-20261206-2330/ikms.finalize.json",
+    "summaryReceipt": "/home/namira/Documents/code/IKMS_web/.archify/architecture-ikms-20261206-2330/ikms.finalize-summary.json",
+    "browserCheckReceipt": "/home/namira/Documents/code/IKMS_web/.archify/architecture-ikms-20261206-2330/ikms.browser-check.json"
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.5",
+    "availableVersion": "3.3.5",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-06T16:31:31.991Z",
+    "source": "network",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 4782,
+  "browserCheck": {
+    "requested": true,
+    "ran": false
+  }
+}

@@ -1,0 +1,276 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Arquitetura do IKMS",
+    "locale": "id",
+    "output": ".archify/architecture-ikms-20261206-2330/ikms.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "git@github.com:goblock1938/IKMS_web.git",
+      "link_mode": "local-only",
+      "revision": "5ae1014a044181d3834d63a82420ebf2ca98fc61"
+    }
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "browser",
+      "type": "external",
+      "label": "Navegador",
+      "sublabel": "Admin e usuários",
+      "sources": [
+        {
+          "path": "components/AuthForm.tsx",
+          "line": 19,
+          "end_line": 37,
+          "label": "Login"
+        },
+        {
+          "path": "components/ReportForm.tsx",
+          "line": 197,
+          "end_line": 212,
+          "label": "Envio de relatório"
+        }
+      ]
+    },
+    {
+      "id": "application",
+      "type": "backend",
+      "label": "Aplicação Next.js",
+      "sublabel": "Páginas server-rendered · Server Actions · API routes",
+      "sources": [
+        {
+          "path": "app/(admin)/admin/page.tsx",
+          "line": 23,
+          "end_line": 43,
+          "label": "Dashboard e autorização"
+        },
+        {
+          "path": "app/api/daily-check/route.ts",
+          "line": 45,
+          "end_line": 67,
+          "label": "Recebe relatórios"
+        },
+        {
+          "path": "app/api/sensors/readings/route.ts",
+          "line": 49,
+          "end_line": 100,
+          "label": "Ingestão de sensores"
+        }
+      ]
+    },
+    {
+      "id": "auth",
+      "type": "security",
+      "label": "Autenticação",
+      "sublabel": "Senha compartilhada · cookie assinado HttpOnly",
+      "sources": [
+        {
+          "path": "app/actions/auth.ts",
+          "line": 18,
+          "end_line": 33,
+          "label": "Login admin"
+        },
+        {
+          "path": "lib/auth.ts",
+          "line": 25,
+          "end_line": 26,
+          "label": "Assinatura HMAC"
+        },
+        {
+          "path": "lib/auth.ts",
+          "line": 69,
+          "end_line": 91,
+          "label": "Cookie e validação"
+        }
+      ]
+    },
+    {
+      "id": "memory",
+      "type": "database",
+      "label": "Estado operacional",
+      "sublabel": "globalThis · memória do processo · não durável",
+      "sources": [
+        {
+          "path": "lib/store.ts",
+          "line": 81,
+          "end_line": 106,
+          "label": "Estrutura em memória"
+        },
+        {
+          "path": "app/actions/reports.ts",
+          "line": 149,
+          "end_line": 173,
+          "label": "Gravação de relatórios"
+        },
+        {
+          "path": "app/actions/settings.ts",
+          "line": 67,
+          "end_line": 103,
+          "label": "Gravação de configurações"
+        }
+      ]
+    },
+    {
+      "id": "daily-store",
+      "type": "backend",
+      "label": "Armazenamento de relatórios diários",
+      "sublabel": "Adaptador seleciona o destino pela configuração",
+      "sources": [
+        {
+          "path": "lib/daily-check-store.ts",
+          "line": 20,
+          "end_line": 22,
+          "label": "Variáveis do Redis"
+        },
+        {
+          "path": "lib/daily-check-store.ts",
+          "line": 47,
+          "end_line": 78,
+          "label": "Seleção do armazenamento"
+        },
+        {
+          "path": "lib/daily-check-store.ts",
+          "line": 80,
+          "end_line": 112,
+          "label": "Leitura e gravação"
+        }
+      ]
+    },
+    {
+      "id": "local-file",
+      "type": "database",
+      "label": "Arquivo local",
+      "sublabel": ".data/daily-check-reports.json",
+      "sources": [
+        {
+          "path": "lib/daily-check-store.ts",
+          "line": 7,
+          "end_line": 8,
+          "label": "Caminho do arquivo"
+        },
+        {
+          "path": "lib/daily-check-store.ts",
+          "line": 64,
+          "end_line": 78,
+          "label": "Leitura e gravação local"
+        }
+      ]
+    },
+    {
+      "id": "upstash",
+      "type": "cloud",
+      "label": "Upstash Redis",
+      "sublabel": "Usado se URL e token estiverem definidos",
+      "sources": [
+        {
+          "path": "lib/daily-check-store.ts",
+          "line": 20,
+          "end_line": 22,
+          "label": "Configuração"
+        },
+        {
+          "path": "lib/daily-check-store.ts",
+          "line": 26,
+          "end_line": 44,
+          "label": "Chamadas REST"
+        },
+        {
+          "path": "lib/daily-check-store.ts",
+          "line": 48,
+          "end_line": 74,
+          "label": "Operações GET/SET"
+        }
+      ]
+    },
+    {
+      "id": "sensor",
+      "type": "external",
+      "label": "Dispositivo sensor",
+      "sublabel": "Cliente externo com chave de API",
+      "sources": [
+        {
+          "path": "README.md",
+          "line": 11,
+          "end_line": 11,
+          "label": "Configuração de integração"
+        },
+        {
+          "path": "README.md",
+          "line": 32,
+          "end_line": 37,
+          "label": "Endpoint externo"
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "browser-app",
+      "from": "browser",
+      "to": "application",
+      "label": "Páginas e envio de relatórios",
+      "variant": "emphasis"
+    },
+    {
+      "id": "app-auth",
+      "from": "application",
+      "to": "auth",
+      "label": "Criar e validar sessão",
+      "variant": "security"
+    },
+    {
+      "id": "app-memory",
+      "from": "application",
+      "to": "memory",
+      "label": "Ler e atualizar estado"
+    },
+    {
+      "id": "app-daily",
+      "from": "application",
+      "to": "daily-store",
+      "label": "API de relatórios diários"
+    },
+    {
+      "id": "daily-local",
+      "from": "daily-store",
+      "to": "local-file",
+      "label": "Sem credenciais Redis"
+    },
+    {
+      "id": "daily-redis",
+      "from": "daily-store",
+      "to": "upstash",
+      "label": "Com URL e token",
+      "variant": "dashed"
+    },
+    {
+      "id": "sensor-ingest",
+      "from": "sensor",
+      "to": "application",
+      "label": "POST /api/sensors/readings · x-api-key",
+      "variant": "security"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "amber",
+      "title": "Persistência",
+      "items": [
+        "Dados operacionais ficam em memória e não sobrevivem à reinicialização.",
+        "Relatórios daily-check usam arquivo local ou Upstash Redis conforme as variáveis de ambiente."
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Acesso",
+      "items": [
+        "O login usa uma senha compartilhada de administrador; a sessão é um cookie assinado e HttpOnly.",
+        "A ingestão de sensores valida a chave x-api-key."
+      ]
+    }
+  ]
+}
